@@ -1,9 +1,10 @@
 # Instructions for the coding agent
 
-HW4 of an AI engineering course: the agent of HW3 (a researcher's assistant over a corpus of historical documents
-around the 1921 case of the magazine *The Link*) wrapped into a service that other people can use: an HTTP API with
-cache and limits, guardrails, traces and metrics, a fallback when the model provider fails. The code of HW1–HW3 is
-wrapped and hardened, not rewritten. `README.md` describes the service, `REPORT.md` its measurements.
+The coursework of an AI engineering course: one product out of the four homework cases — the agent (a researcher's
+assistant over a corpus of historical documents around the 1921 case of the magazine *The Link*) as a service with an
+HTTP API, cache and limits, guardrails, traces and metrics and a fallback model, plus a minimal UI. It is an academic
+project and is described as one. The code of HW1–HW4 is wrapped and finished, not rewritten. `README.md` describes the
+product, `REPORT.md` its measurements.
 
 ## Environment and commands
 
@@ -21,7 +22,7 @@ wrapped and hardened, not rewritten. `README.md` describes the service, `REPORT.
 
 The map of the repository is in `README.md`; here only what the code does not tell.
 
-- The starting point is a copy of the HW3 repository, commit `8861091`, without its reports.
+- The starting point is a copy of the HW4 repository, commit `5534a5b` (HW4 itself started from HW3, `8861091`).
 - `src/search.py`, `data/chunks.jsonl`, `data/documents.csv` — copied byte for byte from the HW2 repository,
   commit `2e17604`. Do not edit them in passing: a change to them is its own commit with the reason in the message.
   The raw sources and the ingestion pipeline of HW2 are deliberately not copied.
@@ -60,10 +61,11 @@ The map of the repository is in `README.md`; here only what the code does not te
 - The access group of the user comes from the host configuration, never from the arguments the model sends.
 - A tool with a side effect runs only after a human confirmation checked in code, not in the prompt.
 
-## The service (HW4)
+## The service
 
 - No synchronous SDK, `requests` or other blocking call inside `async def`: the model is called with the async
   client; CPU-bound and blocking work (search, tools) goes to a thread.
 - Tests never reach the network or a real model: the model and Redis are replaced with fakes.
 - Personal data is masked before it reaches the model, the logs, the traces or the cache.
+- `GET /metrics` shows numbers about all users: only an operator (`config.toml`, `[api] operators`) reads it.
 - A change made to save money or time is accepted only if the task set stays above the same thresholds.

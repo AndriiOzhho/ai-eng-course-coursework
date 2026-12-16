@@ -15,7 +15,7 @@ from agent import stage_seconds  # noqa: E402
 from alerts import ModelFailureAlert  # noqa: E402
 from llm import LLMClient, LLMConfig  # noqa: E402
 from test_agent import reply, search_call  # noqa: E402
-from test_api import KEY, clean, client_for, scripted  # noqa: E402,F401  (clean: keys, fake Redis, new counters)
+from test_api import KEY, OPERATOR_KEY, OTHER_KEY, clean, client_for, scripted  # noqa: E402,F401  (clean: keys, fake Redis, new counters)
 from tools import SearchArgs, SearchCorpus, ToolResult  # noqa: E402
 
 QUESTION = {"question": "What did section 11 say?"}
@@ -23,7 +23,7 @@ QUESTION = {"question": "What did section 11 say?"}
 
 def number(client, line_start: str) -> float:
     """The value of one line of /metrics; 0 if the line is not there."""
-    page = client.get("/metrics", headers=KEY).text
+    page = client.get("/metrics", headers=OPERATOR_KEY).text
     return next((float(line.rsplit(" ", 1)[1]) for line in page.splitlines() if line.startswith(line_start)), 0.0)
 
 
@@ -76,8 +76,11 @@ def test_the_search_measures_the_reranker_apart():
 
 # ---------------------------------------------------------------- the metrics
 
-def test_metrics_need_a_key():
-    assert client_for(scripted([])).get("/metrics").status_code == 401
+def test_metrics_need_the_key_of_an_operator():
+    client = client_for(scripted([]))
+    assert client.get("/metrics").status_code == 401
+    assert [client.get("/metrics", headers=key).status_code for key in (KEY, OTHER_KEY)] == [403, 403]
+    assert client.get("/metrics", headers=OPERATOR_KEY).status_code == 200
 
 
 def test_the_four_signals_are_counted():

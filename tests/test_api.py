@@ -22,6 +22,7 @@ from tools import NoteStore, SaveNote, ToolResult  # noqa: E402
 
 KEY = {"X-API-Key": "key-r"}
 OTHER_KEY = {"X-API-Key": "key-a"}
+OPERATOR_KEY = {"X-API-Key": "key-o"}
 
 
 class StreamingFakeLLM(FakeLLM):
@@ -37,7 +38,7 @@ class StreamingFakeLLM(FakeLLM):
 
 @pytest.fixture(autouse=True)
 def clean(monkeypatch, tmp_path):
-    monkeypatch.setenv("API_KEYS", "key-r:researcher,key-a:archivist")
+    monkeypatch.setenv("API_KEYS", "key-r:researcher,key-a:archivist,key-o:operator")
     monkeypatch.setattr(api, "save_trace", lambda trace: None)          # tests write nothing into output/
     api.app.state.actions = api.PendingActions()
     api.app.state.metrics = api.Metrics()                               # counters start from zero

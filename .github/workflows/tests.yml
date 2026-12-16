@@ -1,4 +1,5 @@
-# Tests on every push. They need no key and do not call anything outside the runner: the model and Redis are fakes.
+# On every push. No job needs a key. The tests call nothing outside the runner: the model and Redis are fakes. The
+# build of the image downloads the base image, the libraries and the search models, as a first run on a new computer.
 name: tests
 
 on: [push, pull_request]
@@ -17,3 +18,13 @@ jobs:
       - run: python -m pytest tests/ -q
       - name: Check the task set (no model)
         run: python main.py eval --lint
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the Docker image
+        run: |
+          cp .env.example .env       # placeholders: compose wants the file, the build reads no key
+          docker compose build

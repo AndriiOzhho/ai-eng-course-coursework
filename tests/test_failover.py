@@ -13,7 +13,7 @@ import pytest  # noqa: E402
 import api  # noqa: E402
 from faults import FaultInjector  # noqa: E402
 from llm import FallbackLLM, LLMClient, LLMConfig, StreamBroken, build_model, load_config  # noqa: E402
-from test_api import KEY, clean, client_for, events_of, scripted  # noqa: E402,F401  (clean: the fixture)
+from test_api import KEY, OPERATOR_KEY, clean, client_for, events_of, scripted  # noqa: E402,F401  (clean: the fixture)
 
 MESSAGES = [{"role": "user", "content": "q"}]
 
@@ -136,7 +136,7 @@ def test_the_api_says_that_the_spare_model_answered_and_does_not_cache_it(two):
     first = client_.post("/ask", json={"question": "q"}, headers=KEY).json()
     second = client_.post("/ask", json={"question": "q"}, headers=KEY).json()
     assert first["answer"] == "from spare" and first["fallback"] and not second["cached"]
-    assert "agent_fallback_turns_total 2.0" in client_.get("/metrics", headers=KEY).text
+    assert "agent_fallback_turns_total 2.0" in client_.get("/metrics", headers=OPERATOR_KEY).text
 
 
 def test_when_both_models_are_down_the_api_says_come_back_later(two):

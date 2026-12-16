@@ -4,7 +4,7 @@
 
 Every request carries X-API-Key. API_KEYS in .env names the user of every key ("key1:researcher,key2:archivist");
 the access groups of a user come from config.toml, never from the request. One request is one question: the API
-keeps no conversation.
+keeps no conversation. GET /metrics is about all users, so only an operator ([api] operators) reads it.
 
 A question passes: key -> requests per minute -> cache -> budget of the day -> the agent. Redis (REDIS_URL) holds the
 counters, the cached answers and the background jobs.
@@ -87,6 +87,7 @@ class ApiSettings:
     daily_usd_per_key: float = 1.0
     cache_ttl_s: int = 3600
     job_ttl_s: int = 86400
+    operators: tuple[str, ...] = ("operator",)     # the users who may read /metrics
 
 
 SETTINGS = ApiSettings(**load_config().get("api", {}))
@@ -206,6 +207,14 @@ app.state.alert = ModelFailureAlert(ROOT / "output" / "alerts.jsonl", **load_con
 app.add_middleware(Observer)
 
 
+def require_operator(caller: Caller = Depends(current_caller),
+                     settings: ApiSettings = Depends(get_settings)) -> Caller:
+    """The numbers of the service are about every user (the used budget of each, the failures): 403 for the rest."""
+    if caller.user not in settings.operators:
+        raise HTTPException(status_code=403, detail="Only the key of an operator reads the metrics")
+    return caller
+
+
 @app.exception_handler(RedisError)
 async def redis_is_down(request: Request, error: RedisError):
     """Without Redis the limits cannot be checked, so no money is spent: a clear 503, not a 500."""
@@ -220,7 +229,7 @@ def trace_id_of(request) -> str | None:
 
 
 @app.get("/metrics")
-async def metrics_page(request: Request, caller: Caller = Depends(current_caller), redis=Depends(get_redis)):
+async def metrics_page(request: Request, caller: Caller = Depends(require_operator), redis=Depends(get_redis)):
     metrics: Metrics = request.app.state.metrics
     try:
         metrics.jobs_unfinished.set(await redis.scard(jobs.UNFINISHED))
