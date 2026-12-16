@@ -2,7 +2,9 @@
 
     python -m uvicorn api:app --app-dir src          # documentation of the endpoints: http://127.0.0.1:8000/docs
 
-Every request carries X-API-Key. API_KEYS in .env names the user of every key ("key1:researcher,key2:archivist");
+GET / is a page for a person (static/index.html): it calls the same endpoints with the key the reader types.
+
+Every request of data carries X-API-Key. API_KEYS in .env names the user of every key ("key1:researcher,key2:archivist");
 the access groups of a user come from config.toml, never from the request. One request is one question: the API
 keeps no conversation. GET /metrics is about all users, so only an operator ([api] operators) reads it.
 
@@ -21,11 +23,12 @@ import uuid
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from pathlib import Path
 
 import redis.asyncio as aioredis
 from dotenv import load_dotenv
 from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from redis.exceptions import RedisError
 
@@ -91,6 +94,11 @@ class ApiSettings:
 
 
 SETTINGS = ApiSettings(**load_config().get("api", {}))
+
+PAGE = Path(__file__).resolve().parent / "static" / "index.html"
+# the page may run its own script and talk to this server; nothing else can be loaded or sent anywhere
+PAGE_POLICY = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; "
+               "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 
 MODEL_DOWN = "The language model is unavailable at the moment. Please try again later."
 RETRY_AFTER_S = 30
@@ -326,6 +334,12 @@ def response_of(trace: dict) -> AskResponse:
                     seconds=trace["seconds"]),
         pending_action=PendingAction(id=pending["id"], tool=pending["tool"], summary=pending["summary"])
         if pending else None)
+
+
+@app.get("/", include_in_schema=False)
+def page():
+    """The page is public: it holds no data, and every request it makes needs a key."""
+    return FileResponse(PAGE, headers={"Content-Security-Policy": PAGE_POLICY})
 
 
 @app.get("/health")

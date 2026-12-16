@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -82,6 +83,16 @@ def shown_text(events) -> str:
     for name, data in events:
         text = "" if name == "reset" else text + data["text"] if name == "token" else text
     return text
+
+
+# ---------------------------------------------------------------- the page
+
+def test_the_page_is_public_and_can_load_nothing_from_outside():
+    response = client_for(scripted([])).get("/")
+    assert response.status_code == 200 and response.headers["content-type"].startswith("text/html")
+    assert "default-src 'none'" in response.headers["content-security-policy"]
+    assert not re.search(r"""(src|href)=["']?(https?:)?//""", response.text)
+    assert "innerHTML" not in response.text                 # the text of the model is never read as markup
 
 
 # ---------------------------------------------------------------- the key and the request

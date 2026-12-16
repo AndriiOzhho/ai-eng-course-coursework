@@ -68,4 +68,6 @@ The map of the repository is in `README.md`; here only what the code does not te
 - Tests never reach the network or a real model: the model and Redis are replaced with fakes.
 - Personal data is masked before it reaches the model, the logs, the traces or the cache.
 - `GET /metrics` shows numbers about all users: only an operator (`config.toml`, `[api] operators`) reads it.
+- The page (`src/static/index.html`) shows the text of the model and of the server as text only (no `innerHTML`) and
+  loads nothing from outside.
 - A change made to save money or time is accepted only if the task set stays above the same thresholds.
