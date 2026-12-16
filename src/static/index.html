@@ -60,7 +60,7 @@
 </section>
 
 <section id="sources-part" hidden>
-  <h2>Джерела</h2>
+  <h2>Знайдені документи</h2>
   <ul id="sources"></ul>
 </section>
 
@@ -144,10 +144,15 @@ async function* eventsOf(response) {
 // The fixed texts of the service are English; the reader of the page gets them in Ukrainian.
 const BLOCKED = "Запит заблоковано: він намагається змінити інструкції асистента. Поставте питання про архів без цієї частини.";
 const OUTCOME = { saved: "Збережено.", already_saved: "Це вже було збережено раніше.", cancelled: "Скасовано, нічого не змінено." };
-const STEP = { ok: "готово", pending: "чекає вашого підтвердження", skipped: "пропущено", error: "помилка" };
+const STEP = { ok: "готово", pending: "чекає вашого підтвердження", skipped: "пропущено", error: "не вдалося" };
+
+// The same form of a citation as src/evals.py: [law/name#3] or [1921_02_062].
+const CITATION = /\[([a-z0-9_\-]+\/[^\[\]\s]+|\d{4}_\d{2}_\d{3})\]/g;
 
 function finish(result) {
-  result.sources.forEach(source => addItem("sources", source));
+  // the search returns more than the answer uses: say which of the found documents the answer cites
+  const cited = new Set([...result.answer.matchAll(CITATION)].map(match => match[1]));
+  result.sources.forEach(source => addItem("sources", cited.has(source) ? `${source} — цитується` : source));
   $("sources-part").hidden = result.sources.length === 0;
 
   const facts = [`${result.usage.seconds.toFixed(1)} с`, `$${result.usage.usd.toFixed(5)}`, `trace ${result.trace_id}`];
