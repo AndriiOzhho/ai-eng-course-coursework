@@ -1,0 +1,13 @@
+# Keys and local files never get into the image
+.env
+.env.*
+.git
+.models
+output
+**/__pycache__
+.pytest_cache
+.venv*
+# not needed to serve requests
+tests
+evals
+bench
