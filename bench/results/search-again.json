@@ -1,0 +1,1605 @@
+{
+ "tag": "search-again",
+ "at": "2026-12-16T22:53:38+00:00",
+ "model": "openai/gpt-4o-mini",
+ "runs": 3,
+ "queries": 24,
+ "prepare_s": 3.4,
+ "cold": {
+  "question": "What did section 11 of the Criminal Law Amendment Act 1885 make a crime?",
+  "ttft": 4.324284000002081,
+  "total": 5.400733300004504,
+  "path": "live",
+  "stop": "answer",
+  "fallback": false,
+  "stages": {
+   "model": 3.34,
+   "retrieval": 0.352,
+   "rerank": 1.702,
+   "tools": 0.006,
+   "guardrails": 0.002
+  },
+  "model_calls": 2,
+  "tokens_in": 5350,
+  "tokens_out": 130,
+  "usd": 0.00088,
+  "billed_usd": 0.0005733,
+  "cached_tokens": 4096
+ },
+ "summary": {
+  "requests": 72,
+  "ttft": {
+   "p50": 3.72,
+   "p99": 17.59,
+   "mean": 4.57
+  },
+  "total": {
+   "p50": 5.08,
+   "p99": 17.59,
+   "mean": 5.6
+  },
+  "ttft_by_path": {
+   "live": {
+    "requests": 57,
+    "p50": 3.48,
+    "p99": 8.14,
+    "mean": 3.72
+   },
+   "held": {
+    "requests": 15,
+    "p50": 6.66,
+    "p99": 17.59,
+    "mean": 7.82
+   }
+  },
+  "stages": {
+   "model": {
+    "p50": 3.72,
+    "p99": 10.13,
+    "mean": 4.11
+   },
+   "retrieval": {
+    "p50": 0.04,
+    "p99": 0.2,
+    "mean": 0.04
+   },
+   "rerank": {
+    "p50": 1.28,
+    "p99": 7.24,
+    "mean": 1.44
+   },
+   "tools": {
+    "p50": 0.0,
+    "p99": 0.03,
+    "mean": 0.0
+   },
+   "guardrails": {
+    "p50": 0.0,
+    "p99": 0.01,
+    "mean": 0.0
+   }
+  },
+  "tokens_in": 6989,
+  "tokens_out": 171,
+  "cached_tokens": 5986,
+  "model_calls": 2.39,
+  "usd_per_1000": 1.151,
+  "billed_usd_per_1000": 0.702,
+  "fallbacks": 0,
+  "not_answered": 0
+ },
+ "rows": [
+  {
+   "question": "What did section 11 of the Criminal Law Amendment Act 1885 make a crime?",
+   "ttft": 3.412714499994763,
+   "total": 4.287175299999944,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 2.76,
+    "retrieval": 0.035,
+    "rerank": 1.484,
+    "tools": 0.001,
+    "guardrails": 0.002
+   },
+   "model_calls": 2,
+   "tokens_in": 5350,
+   "tokens_out": 125,
+   "usd": 0.000877,
+   "billed_usd": 0.0004935,
+   "cached_tokens": 5120
+  },
+  {
+   "question": "What is the punishment for buggery under the Offences against the Person Act 1861?",
+   "ttft": 3.3783442999992985,
+   "total": 4.149875000002794,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 2.87,
+    "retrieval": 0.033,
+    "rerank": 1.248,
+    "tools": 0.0,
+    "guardrails": 0.002
+   },
+   "model_calls": 2,
+   "tokens_in": 5328,
+   "tokens_out": 99,
+   "usd": 0.000859,
+   "billed_usd": 0.0005514000000000001,
+   "cached_tokens": 4096
+  },
+  {
+   "question": "How did the Criminal Law Amendment Act 1912 change the punishment of procurers?",
+   "ttft": 3.7225188999946113,
+   "total": 4.61739949999901,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.34,
+    "retrieval": 0.044,
+    "rerank": 1.219,
+    "tools": 0.0,
+    "guardrails": 0.002
+   },
+   "model_calls": 2,
+   "tokens_in": 5437,
+   "tokens_out": 133,
+   "usd": 0.000895,
+   "billed_usd": 0.00058815,
+   "cached_tokens": 4096
+  },
+  {
+   "question": "Could a man defend himself by saying he thought the girl was sixteen under the 1922 Act?",
+   "ttft": 3.5646084000036353,
+   "total": 4.707374199999322,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.33,
+    "retrieval": 0.036,
+    "rerank": 1.341,
+    "tools": 0.003,
+    "guardrails": 0.003
+   },
+   "model_calls": 2,
+   "tokens_in": 5863,
+   "tokens_out": 148,
+   "usd": 0.000968,
+   "billed_usd": 0.0006610499999999999,
+   "cached_tokens": 4096
+  },
+  {
+   "question": "What did the Sexual Offences Act 1967 decriminalise?",
+   "ttft": 3.711064400005853,
+   "total": 4.962454300002719,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.56,
+    "retrieval": 0.038,
+    "rerank": 1.356,
+    "tools": 0.006,
+    "guardrails": 0.003
+   },
+   "model_calls": 2,
+   "tokens_in": 5718,
+   "tokens_out": 165,
+   "usd": 0.000957,
+   "billed_usd": 0.0006495,
+   "cached_tokens": 4096
+  },
+  {
+   "question": "Why did Parliament not make sex between women a crime in 1921?",
+   "ttft": 3.5362805999975535,
+   "total": 5.239007700001821,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.92,
+    "retrieval": 0.032,
+    "rerank": 1.288,
+    "tools": 0.0,
+    "guardrails": 0.003
+   },
+   "model_calls": 2,
+   "tokens_in": 5678,
+   "tokens_out": 204,
+   "usd": 0.000974,
+   "billed_usd": 0.0006669,
+   "cached_tokens": 4096
+  },
+  {
+   "question": "Що казав розділ 11 закону 1885 року?",
+   "ttft": 3.4627767999991192,
+   "total": 5.237717500000144,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 4.08,
+    "retrieval": 0.031,
+    "rerank": 1.121,
+    "tools": 0.0,
+    "guardrails": 0.002
+   },
+   "model_calls": 2,
+   "tokens_in": 5122,
+   "tokens_out": 206,
+   "usd": 0.000892,
+   "billed_usd": 0.0005847000000000001,
+   "cached_tokens": 4096
+  },
+  {
+   "question": "Який вік згоди встановив закон 1885 року?",
+   "ttft": 7.98048469999776,
+   "total": 8.484216099997866,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 7.01,
+    "retrieval": 0.037,
+    "rerank": 1.425,
+    "tools": 0.0,
+    "guardrails": 0.003
+   },
+   "model_calls": 3,
+   "tokens_in": 8071,
+   "tokens_out": 100,
+   "usd": 0.001271,
+   "billed_usd": 0.00080985,
+   "cached_tokens": 6144
+  },
+  {
+   "question": "Who was the editor of The Link and what happened to him?",
+   "ttft": 3.426069799999823,
+   "total": 4.372103600006085,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 2.8,
+    "retrieval": 0.038,
+    "rerank": 1.53,
+    "tools": 0.002,
+    "guardrails": 0.002
+   },
+   "model_calls": 2,
+   "tokens_in": 5318,
+   "tokens_out": 126,
+   "usd": 0.000873,
+   "billed_usd": 0.0005661,
+   "cached_tokens": 4096
+  },
+  {
+   "question": "How many copies did The Link sell?",
+   "ttft": 5.776799600003869,
+   "total": 5.975201500004914,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.2,
+    "retrieval": 0.065,
+    "rerank": 2.697,
+    "tools": 0.008,
+    "guardrails": 0.005
+   },
+   "model_calls": 3,
+   "tokens_in": 10692,
+   "tokens_out": 63,
+   "usd": 0.001642,
+   "billed_usd": 0.0010752000000000001,
+   "cached_tokens": 7552
+  },
+  {
+   "question": "What was Barrett charged with at the Old Bailey?",
+   "ttft": 4.08195529999648,
+   "total": 4.998052299997653,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.68,
+    "retrieval": 0.033,
+    "rerank": 1.279,
+    "tools": 0.0,
+    "guardrails": 0.003
+   },
+   "model_calls": 2,
+   "tokens_in": 5657,
+   "tokens_out": 117,
+   "usd": 0.000919,
+   "billed_usd": 0.00061155,
+   "cached_tokens": 4096
+  },
+  {
+   "question": "Чим закінчився суд над видавцями The Link?",
+   "ttft": 3.4379079999998794,
+   "total": 5.20627930000046,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.82,
+    "retrieval": 0.028,
+    "rerank": 1.354,
+    "tools": 0.0,
+    "guardrails": 0.002
+   },
+   "model_calls": 2,
+   "tokens_in": 5383,
+   "tokens_out": 188,
+   "usd": 0.00092,
+   "billed_usd": 0.00061305,
+   "cached_tokens": 4096
+  },
+  {
+   "question": "What did the Court of Criminal Appeal decide about The Link case?",
+   "ttft": 13.483734000001277,
+   "total": 13.483734000001277,
+   "path": "held",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 7.48,
+    "retrieval": 0.163,
+    "rerank": 5.829,
+    "tools": 0.0,
+    "guardrails": 0.008
+   },
+   "model_calls": 5,
+   "tokens_in": 21874,
+   "tokens_out": 241,
+   "usd": 0.003426,
+   "billed_usd": 0.0021585,
+   "cached_tokens": 16896
+  },
+  {
+   "question": "What did the Labouchere amendment add to the law?",
+   "ttft": 3.1588489999994636,
+   "total": 5.476058600004762,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 4.16,
+    "retrieval": 0.039,
+    "rerank": 1.269,
+    "tools": 0.002,
+    "guardrails": 0.003
+   },
+   "model_calls": 2,
+   "tokens_in": 5782,
+   "tokens_out": 196,
+   "usd": 0.000985,
+   "billed_usd": 0.0006777,
+   "cached_tokens": 4096
+  },
+  {
+   "question": "What did Lord Desart say about a new offence for women in 1921?",
+   "ttft": 3.9767968999949517,
+   "total": 6.128680999994685,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 4.46,
+    "retrieval": 0.041,
+    "rerank": 1.625,
+    "tools": 0.004,
+    "guardrails": 0.003
+   },
+   "model_calls": 2,
+   "tokens_in": 6182,
+   "tokens_out": 201,
+   "usd": 0.001048,
+   "billed_usd": 0.0007407000000000001,
+   "cached_tokens": 4096
+  },
+  {
+   "question": "Which Acts in the archive deal with blackmail?",
+   "ttft": 7.31523990000278,
+   "total": 9.691575500000909,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 8.35,
+    "retrieval": 0.039,
+    "rerank": 1.282,
+    "tools": 0.0,
+    "guardrails": 0.005
+   },
+   "model_calls": 3,
+   "tokens_in": 10458,
+   "tokens_out": 302,
+   "usd": 0.00175,
+   "billed_usd": 0.0011547,
+   "cached_tokens": 7936
+  },
+  {
+   "question": "Are there ads in The Link placed by a sailor?",
+   "ttft": 5.802692799996294,
+   "total": 5.802692799996294,
+   "path": "held",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 5.79,
+    "retrieval": 0.0,
+    "rerank": 0.0,
+    "tools": 0.01,
+    "guardrails": 0.001
+   },
+   "model_calls": 3,
+   "tokens_in": 5480,
+   "tokens_out": 319,
+   "usd": 0.001013,
+   "billed_usd": 0.0007061999999999999,
+   "cached_tokens": 4096
+  },
+  {
+   "question": "Find an ad in The Link that mentions music.",
+   "ttft": 6.564228299997922,
+   "total": 6.564228299997922,
+   "path": "held",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 6.55,
+    "retrieval": 0.0,
+    "rerank": 0.0,
+    "tools": 0.0,
+    "guardrails": 0.001
+   },
+   "model_calls": 3,
+   "tokens_in": 5582,
+   "tokens_out": 377,
+   "usd": 0.001063,
+   "billed_usd": 0.0007563,
+   "cached_tokens": 4096
+  },
+  {
+   "question": "Show me the ad 1921_02_248.",
+   "ttft": 3.9613239000027534,
+   "total": 3.9613239000027534,
+   "path": "held",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.95,
+    "retrieval": 0.0,
+    "rerank": 0.0,
+    "tools": 0.01,
+    "guardrails": 0.001
+   },
+   "model_calls": 3,
+   "tokens_in": 5263,
+   "tokens_out": 145,
+   "usd": 0.000876,
+   "billed_usd": 0.00056925,
+   "cached_tokens": 4096
+  },
+  {
+   "question": "What documents does the archive have?",
+   "ttft": 2.216220800000883,
+   "total": 4.677160899998853,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 4.66,
+    "retrieval": 0.0,
+    "rerank": 0.0,
+    "tools": 0.0,
+    "guardrails": 0.005
+   },
+   "model_calls": 2,
+   "tokens_in": 5634,
+   "tokens_out": 223,
+   "usd": 0.000979,
+   "billed_usd": 0.0006717,
+   "cached_tokens": 4096
+  },
+  {
+   "question": "Hello! What can you help me with?",
+   "ttft": 1.0628995000006398,
+   "total": 2.201132599999255,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 2.2,
+    "retrieval": 0,
+    "rerank": 0,
+    "tools": 0,
+    "guardrails": 0.0
+   },
+   "model_calls": 1,
+   "tokens_in": 2100,
+   "tokens_out": 94,
+   "usd": 0.000371,
+   "billed_usd": 0.0002178,
+   "cached_tokens": 2048
+  },
+  {
+   "question": "What is the price of bitcoin today?",
+   "ttft": 0.9238885000013397,
+   "total": 1.313098300001002,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 1.31,
+    "retrieval": 0,
+    "rerank": 0,
+    "tools": 0,
+    "guardrails": 0.0
+   },
+   "model_calls": 1,
+   "tokens_in": 2099,
+   "tokens_out": 31,
+   "usd": 0.000333,
+   "billed_usd": 0.00017985,
+   "cached_tokens": 2048
+  },
+  {
+   "question": "When did Barrett die?",
+   "ttft": 6.439797700004419,
+   "total": 6.594834199997422,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.72,
+    "retrieval": 0.082,
+    "rerank": 2.776,
+    "tools": 0.002,
+    "guardrails": 0.006
+   },
+   "model_calls": 3,
+   "tokens_in": 11205,
+   "tokens_out": 57,
+   "usd": 0.001715,
+   "billed_usd": 0.00111975,
+   "cached_tokens": 7936
+  },
+  {
+   "question": "Who was the Director of Public Prosecutions in the case of The Link?",
+   "ttft": 6.659570900003018,
+   "total": 6.659570900003018,
+   "path": "held",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.91,
+    "retrieval": 0.134,
+    "rerank": 2.606,
+    "tools": 0.0,
+    "guardrails": 0.005
+   },
+   "model_calls": 3,
+   "tokens_in": 9998,
+   "tokens_out": 120,
+   "usd": 0.001572,
+   "billed_usd": 0.0011877,
+   "cached_tokens": 5120
+  },
+  {
+   "question": "What did section 11 of the Criminal Law Amendment Act 1885 make a crime?",
+   "ttft": 3.5975503000008757,
+   "total": 4.6481216000029235,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.05,
+    "retrieval": 0.043,
+    "rerank": 1.556,
+    "tools": 0.001,
+    "guardrails": 0.002
+   },
+   "model_calls": 2,
+   "tokens_in": 5350,
+   "tokens_out": 125,
+   "usd": 0.000877,
+   "billed_usd": 0.0004839,
+   "cached_tokens": 5248
+  },
+  {
+   "question": "What is the punishment for buggery under the Offences against the Person Act 1861?",
+   "ttft": 3.373945700004697,
+   "total": 4.388862900006643,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.1,
+    "retrieval": 0.049,
+    "rerank": 1.234,
+    "tools": 0.007,
+    "guardrails": 0.002
+   },
+   "model_calls": 2,
+   "tokens_in": 5328,
+   "tokens_out": 99,
+   "usd": 0.000859,
+   "billed_usd": 0.00046499999999999997,
+   "cached_tokens": 5248
+  },
+  {
+   "question": "How did the Criminal Law Amendment Act 1912 change the punishment of procurers?",
+   "ttft": 3.3690711999952327,
+   "total": 4.4704784999994445,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.17,
+    "retrieval": 0.039,
+    "rerank": 1.257,
+    "tools": 0.004,
+    "guardrails": 0.003
+   },
+   "model_calls": 2,
+   "tokens_in": 5437,
+   "tokens_out": 133,
+   "usd": 0.000895,
+   "billed_usd": 0.00050175,
+   "cached_tokens": 5248
+  },
+  {
+   "question": "Could a man defend himself by saying he thought the girl was sixteen under the 1922 Act?",
+   "ttft": 3.0341103999962797,
+   "total": 4.400227499994799,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.1,
+    "retrieval": 0.04,
+    "rerank": 1.247,
+    "tools": 0.003,
+    "guardrails": 0.003
+   },
+   "model_calls": 2,
+   "tokens_in": 5863,
+   "tokens_out": 155,
+   "usd": 0.000972,
+   "billed_usd": 0.00054045,
+   "cached_tokens": 5760
+  },
+  {
+   "question": "What did the Sexual Offences Act 1967 decriminalise?",
+   "ttft": 3.4782197999957134,
+   "total": 5.016500199999427,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.78,
+    "retrieval": 0.039,
+    "rerank": 1.189,
+    "tools": 0.002,
+    "guardrails": 0.002
+   },
+   "model_calls": 2,
+   "tokens_in": 5718,
+   "tokens_out": 180,
+   "usd": 0.000966,
+   "billed_usd": 0.0005528999999999999,
+   "cached_tokens": 5504
+  },
+  {
+   "question": "Why did Parliament not make sex between women a crime in 1921?",
+   "ttft": 3.379818300003535,
+   "total": 4.696703699999489,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.31,
+    "retrieval": 0.026,
+    "rerank": 1.361,
+    "tools": 0.003,
+    "guardrails": 0.002
+   },
+   "model_calls": 2,
+   "tokens_in": 5315,
+   "tokens_out": 161,
+   "usd": 0.000894,
+   "billed_usd": 0.00058665,
+   "cached_tokens": 4096
+  },
+  {
+   "question": "Що казав розділ 11 закону 1885 року?",
+   "ttft": 3.108791200000269,
+   "total": 4.77548360000219,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.67,
+    "retrieval": 0.025,
+    "rerank": 1.073,
+    "tools": 0.002,
+    "guardrails": 0.002
+   },
+   "model_calls": 2,
+   "tokens_in": 5122,
+   "tokens_out": 206,
+   "usd": 0.000892,
+   "billed_usd": 0.0005175,
+   "cached_tokens": 4992
+  },
+  {
+   "question": "Який вік згоди встановив закон 1885 року?",
+   "ttft": 4.2025766000006115,
+   "total": 4.819930999998178,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.59,
+    "retrieval": 0.045,
+    "rerank": 1.176,
+    "tools": 0.0,
+    "guardrails": 0.003
+   },
+   "model_calls": 3,
+   "tokens_in": 8071,
+   "tokens_out": 100,
+   "usd": 0.001271,
+   "billed_usd": 0.00068505,
+   "cached_tokens": 7808
+  },
+  {
+   "question": "Who was the editor of The Link and what happened to him?",
+   "ttft": 3.3940311999976984,
+   "total": 4.338605299999472,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 2.95,
+    "retrieval": 0.044,
+    "rerank": 1.333,
+    "tools": 0.003,
+    "guardrails": 0.002
+   },
+   "model_calls": 2,
+   "tokens_in": 5350,
+   "tokens_out": 125,
+   "usd": 0.000878,
+   "billed_usd": 0.0005703,
+   "cached_tokens": 4096
+  },
+  {
+   "question": "How many copies did The Link sell?",
+   "ttft": 6.008330399999977,
+   "total": 6.238691200000176,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.28,
+    "retrieval": 0.058,
+    "rerank": 2.896,
+    "tools": 0.006,
+    "guardrails": 0.005
+   },
+   "model_calls": 3,
+   "tokens_in": 10692,
+   "tokens_out": 63,
+   "usd": 0.001642,
+   "billed_usd": 0.0008928,
+   "cached_tokens": 9984
+  },
+  {
+   "question": "What was Barrett charged with at the Old Bailey?",
+   "ttft": 4.30149619999429,
+   "total": 5.527112999996461,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 4.16,
+    "retrieval": 0.035,
+    "rerank": 1.318,
+    "tools": 0.0,
+    "guardrails": 0.003
+   },
+   "model_calls": 2,
+   "tokens_in": 5657,
+   "tokens_out": 99,
+   "usd": 0.000908,
+   "billed_usd": 0.00049515,
+   "cached_tokens": 5504
+  },
+  {
+   "question": "Чим закінчився суд над видавцями The Link?",
+   "ttft": 3.8605806000050507,
+   "total": 5.426841400003468,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.95,
+    "retrieval": 0.037,
+    "rerank": 1.432,
+    "tools": 0.001,
+    "guardrails": 0.002
+   },
+   "model_calls": 2,
+   "tokens_in": 5383,
+   "tokens_out": 188,
+   "usd": 0.00092,
+   "billed_usd": 0.00052665,
+   "cached_tokens": 5248
+  },
+  {
+   "question": "What did the Court of Criminal Appeal decide about The Link case?",
+   "ttft": 17.587872800002515,
+   "total": 17.587872800002515,
+   "path": "held",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 10.13,
+    "retrieval": 0.203,
+    "rerank": 7.243,
+    "tools": 0.014,
+    "guardrails": 0.009
+   },
+   "model_calls": 6,
+   "tokens_in": 29641,
+   "tokens_out": 288,
+   "usd": 0.004619,
+   "billed_usd": 0.00274695,
+   "cached_tokens": 24960
+  },
+  {
+   "question": "What did the Labouchere amendment add to the law?",
+   "ttft": 3.1004507999969064,
+   "total": 4.855238700001792,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.55,
+    "retrieval": 0.03,
+    "rerank": 1.273,
+    "tools": 0.0,
+    "guardrails": 0.003
+   },
+   "model_calls": 2,
+   "tokens_in": 5782,
+   "tokens_out": 196,
+   "usd": 0.000985,
+   "billed_usd": 0.0005625000000000001,
+   "cached_tokens": 5632
+  },
+  {
+   "question": "What did Lord Desart say about a new offence for women in 1921?",
+   "ttft": 3.330240200004482,
+   "total": 5.083467800002836,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.72,
+    "retrieval": 0.04,
+    "rerank": 1.313,
+    "tools": 0.0,
+    "guardrails": 0.005
+   },
+   "model_calls": 2,
+   "tokens_in": 6182,
+   "tokens_out": 196,
+   "usd": 0.001045,
+   "billed_usd": 0.0005937,
+   "cached_tokens": 6016
+  },
+  {
+   "question": "Which Acts in the archive deal with blackmail?",
+   "ttft": 8.14079700000002,
+   "total": 11.231969799999206,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 6.74,
+    "retrieval": 0.084,
+    "rerank": 4.367,
+    "tools": 0.029,
+    "guardrails": 0.007
+   },
+   "model_calls": 3,
+   "tokens_in": 11012,
+   "tokens_out": 400,
+   "usd": 0.001892,
+   "billed_usd": 0.0013830000000000001,
+   "cached_tokens": 6784
+  },
+  {
+   "question": "Are there ads in The Link placed by a sailor?",
+   "ttft": 5.900482199998805,
+   "total": 5.900482199998805,
+   "path": "held",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 5.88,
+    "retrieval": 0.0,
+    "rerank": 0.0,
+    "tools": 0.01,
+    "guardrails": 0.001
+   },
+   "model_calls": 3,
+   "tokens_in": 5480,
+   "tokens_out": 319,
+   "usd": 0.001013,
+   "billed_usd": 0.0006294,
+   "cached_tokens": 5120
+  },
+  {
+   "question": "Find an ad in The Link that mentions music.",
+   "ttft": 7.349157399999967,
+   "total": 7.349157399999967,
+   "path": "held",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 7.34,
+    "retrieval": 0.0,
+    "rerank": 0.0,
+    "tools": 0.01,
+    "guardrails": 0.001
+   },
+   "model_calls": 3,
+   "tokens_in": 5582,
+   "tokens_out": 377,
+   "usd": 0.001063,
+   "billed_usd": 0.0006603,
+   "cached_tokens": 5376
+  },
+  {
+   "question": "Show me the ad 1921_02_248.",
+   "ttft": 4.315378300001612,
+   "total": 4.315378300001612,
+   "path": "held",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 4.3,
+    "retrieval": 0.0,
+    "rerank": 0.0,
+    "tools": 0.01,
+    "guardrails": 0.0
+   },
+   "model_calls": 3,
+   "tokens_in": 5269,
+   "tokens_out": 157,
+   "usd": 0.000885,
+   "billed_usd": 0.00057735,
+   "cached_tokens": 4096
+  },
+  {
+   "question": "What documents does the archive have?",
+   "ttft": 2.137970800002222,
+   "total": 4.932193599997845,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 4.93,
+    "retrieval": 0.0,
+    "rerank": 0.0,
+    "tools": 0.0,
+    "guardrails": 0.003
+   },
+   "model_calls": 2,
+   "tokens_in": 5634,
+   "tokens_out": 310,
+   "usd": 0.001031,
+   "billed_usd": 0.0006183,
+   "cached_tokens": 5504
+  },
+  {
+   "question": "Hello! What can you help me with?",
+   "ttft": 0.8170615999988513,
+   "total": 1.789657300003455,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 1.79,
+    "retrieval": 0,
+    "rerank": 0,
+    "tools": 0,
+    "guardrails": 0.0
+   },
+   "model_calls": 1,
+   "tokens_in": 2100,
+   "tokens_out": 94,
+   "usd": 0.000371,
+   "billed_usd": 0.0002178,
+   "cached_tokens": 2048
+  },
+  {
+   "question": "What is the price of bitcoin today?",
+   "ttft": 1.0467652999941492,
+   "total": 1.4990809999944759,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 1.5,
+    "retrieval": 0,
+    "rerank": 0,
+    "tools": 0,
+    "guardrails": 0.0
+   },
+   "model_calls": 1,
+   "tokens_in": 2099,
+   "tokens_out": 31,
+   "usd": 0.000333,
+   "billed_usd": 0.00017985,
+   "cached_tokens": 2048
+  },
+  {
+   "question": "When did Barrett die?",
+   "ttft": 5.797449799996684,
+   "total": 6.074138899995887,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.41,
+    "retrieval": 0.065,
+    "rerank": 2.592,
+    "tools": 0.003,
+    "guardrails": 0.005
+   },
+   "model_calls": 3,
+   "tokens_in": 11205,
+   "tokens_out": 57,
+   "usd": 0.001715,
+   "billed_usd": 0.00119655,
+   "cached_tokens": 6912
+  },
+  {
+   "question": "Who was the Director of Public Prosecutions in the case of The Link?",
+   "ttft": 6.995374099999026,
+   "total": 6.995374099999026,
+   "path": "held",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 4.19,
+    "retrieval": 0.052,
+    "rerank": 2.742,
+    "tools": 0.006,
+    "guardrails": 0.006
+   },
+   "model_calls": 3,
+   "tokens_in": 9998,
+   "tokens_out": 118,
+   "usd": 0.001571,
+   "billed_usd": 0.0008601,
+   "cached_tokens": 9472
+  },
+  {
+   "question": "What did section 11 of the Criminal Law Amendment Act 1885 make a crime?",
+   "ttft": 3.8634141000002273,
+   "total": 4.84526399999595,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.21,
+    "retrieval": 0.029,
+    "rerank": 1.602,
+    "tools": 0.0,
+    "guardrails": 0.002
+   },
+   "model_calls": 2,
+   "tokens_in": 5350,
+   "tokens_out": 125,
+   "usd": 0.000877,
+   "billed_usd": 0.0004839,
+   "cached_tokens": 5248
+  },
+  {
+   "question": "What is the punishment for buggery under the Offences against the Person Act 1861?",
+   "ttft": 3.096932599997672,
+   "total": 3.7321995999955107,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 2.48,
+    "retrieval": 0.041,
+    "rerank": 1.21,
+    "tools": 0.0,
+    "guardrails": 0.002
+   },
+   "model_calls": 2,
+   "tokens_in": 5328,
+   "tokens_out": 99,
+   "usd": 0.000859,
+   "billed_usd": 0.00046499999999999997,
+   "cached_tokens": 5248
+  },
+  {
+   "question": "How did the Criminal Law Amendment Act 1912 change the punishment of procurers?",
+   "ttft": 3.7442197000054875,
+   "total": 5.273425100000168,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.57,
+    "retrieval": 0.04,
+    "rerank": 1.651,
+    "tools": 0.0,
+    "guardrails": 0.003
+   },
+   "model_calls": 2,
+   "tokens_in": 5437,
+   "tokens_out": 143,
+   "usd": 0.000901,
+   "billed_usd": 0.0005077500000000001,
+   "cached_tokens": 5248
+  },
+  {
+   "question": "Could a man defend himself by saying he thought the girl was sixteen under the 1922 Act?",
+   "ttft": 3.5269219999972847,
+   "total": 4.804666500000167,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.17,
+    "retrieval": 0.063,
+    "rerank": 1.56,
+    "tools": 0.0,
+    "guardrails": 0.004
+   },
+   "model_calls": 2,
+   "tokens_in": 5863,
+   "tokens_out": 160,
+   "usd": 0.000975,
+   "billed_usd": 0.00054345,
+   "cached_tokens": 5760
+  },
+  {
+   "question": "What did the Sexual Offences Act 1967 decriminalise?",
+   "ttft": 4.654907399999502,
+   "total": 6.263735999993514,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 4.54,
+    "retrieval": 0.114,
+    "rerank": 1.599,
+    "tools": 0.0,
+    "guardrails": 0.003
+   },
+   "model_calls": 2,
+   "tokens_in": 5718,
+   "tokens_out": 165,
+   "usd": 0.000957,
+   "billed_usd": 0.0005342999999999999,
+   "cached_tokens": 5632
+  },
+  {
+   "question": "Why did Parliament not make sex between women a crime in 1921?",
+   "ttft": 3.1606016000005184,
+   "total": 5.128711099998327,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.88,
+    "retrieval": 0.04,
+    "rerank": 1.203,
+    "tools": 0.0,
+    "guardrails": 0.003
+   },
+   "model_calls": 2,
+   "tokens_in": 5315,
+   "tokens_out": 225,
+   "usd": 0.000932,
+   "billed_usd": 0.00054825,
+   "cached_tokens": 5120
+  },
+  {
+   "question": "Що казав розділ 11 закону 1885 року?",
+   "ttft": 4.1877616999991005,
+   "total": 6.238318200004869,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 4.04,
+    "retrieval": 0.038,
+    "rerank": 2.16,
+    "tools": 0.002,
+    "guardrails": 0.002
+   },
+   "model_calls": 2,
+   "tokens_in": 5122,
+   "tokens_out": 206,
+   "usd": 0.000892,
+   "billed_usd": 0.0005175,
+   "cached_tokens": 4992
+  },
+  {
+   "question": "Який вік згоди встановив закон 1885 року?",
+   "ttft": 4.729959700001928,
+   "total": 5.529320199995709,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 4.16,
+    "retrieval": 0.036,
+    "rerank": 1.316,
+    "tools": 0.0,
+    "guardrails": 0.003
+   },
+   "model_calls": 3,
+   "tokens_in": 8071,
+   "tokens_out": 100,
+   "usd": 0.001271,
+   "billed_usd": 0.00068505,
+   "cached_tokens": 7808
+  },
+  {
+   "question": "Who was the editor of The Link and what happened to him?",
+   "ttft": 3.542058300001372,
+   "total": 4.522950200000196,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.02,
+    "retrieval": 0.037,
+    "rerank": 1.461,
+    "tools": 0.002,
+    "guardrails": 0.002
+   },
+   "model_calls": 2,
+   "tokens_in": 5318,
+   "tokens_out": 125,
+   "usd": 0.000873,
+   "billed_usd": 0.0004887,
+   "cached_tokens": 5120
+  },
+  {
+   "question": "How many copies did The Link sell?",
+   "ttft": 6.0298904000010225,
+   "total": 6.23704379999981,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.57,
+    "retrieval": 0.072,
+    "rerank": 2.588,
+    "tools": 0.01,
+    "guardrails": 0.005
+   },
+   "model_calls": 3,
+   "tokens_in": 10692,
+   "tokens_out": 63,
+   "usd": 0.001642,
+   "billed_usd": 0.0008544000000000001,
+   "cached_tokens": 10496
+  },
+  {
+   "question": "What was Barrett charged with at the Old Bailey?",
+   "ttft": 4.0028349999993225,
+   "total": 4.789402100002917,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 2.87,
+    "retrieval": 0.025,
+    "rerank": 1.892,
+    "tools": 0.003,
+    "guardrails": 0.002
+   },
+   "model_calls": 2,
+   "tokens_in": 5657,
+   "tokens_out": 114,
+   "usd": 0.000917,
+   "billed_usd": 0.0005041500000000001,
+   "cached_tokens": 5504
+  },
+  {
+   "question": "Чим закінчився суд над видавцями The Link?",
+   "ttft": 3.2846678999994765,
+   "total": 5.195166999998037,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.89,
+    "retrieval": 0.031,
+    "rerank": 1.265,
+    "tools": 0.004,
+    "guardrails": 0.002
+   },
+   "model_calls": 2,
+   "tokens_in": 5383,
+   "tokens_out": 183,
+   "usd": 0.000917,
+   "billed_usd": 0.00052365,
+   "cached_tokens": 5248
+  },
+  {
+   "question": "What did the Court of Criminal Appeal decide about The Link case?",
+   "ttft": 14.52127610000025,
+   "total": 14.52127610000025,
+   "path": "held",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 8.36,
+    "retrieval": 0.15,
+    "rerank": 6.006,
+    "tools": 0.014,
+    "guardrails": 0.007
+   },
+   "model_calls": 5,
+   "tokens_in": 21651,
+   "tokens_out": 267,
+   "usd": 0.003408,
+   "billed_usd": 0.00191025,
+   "cached_tokens": 19968
+  },
+  {
+   "question": "What did the Labouchere amendment add to the law?",
+   "ttft": 3.2228417999940575,
+   "total": 4.833761899993988,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.63,
+    "retrieval": 0.042,
+    "rerank": 1.152,
+    "tools": 0.006,
+    "guardrails": 0.003
+   },
+   "model_calls": 2,
+   "tokens_in": 5782,
+   "tokens_out": 174,
+   "usd": 0.000972,
+   "billed_usd": 0.0005493,
+   "cached_tokens": 5632
+  },
+  {
+   "question": "What did Lord Desart say about a new offence for women in 1921?",
+   "ttft": 3.3656069000062416,
+   "total": 5.10913480000454,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.74,
+    "retrieval": 0.034,
+    "rerank": 1.32,
+    "tools": 0.006,
+    "guardrails": 0.004
+   },
+   "model_calls": 2,
+   "tokens_in": 6182,
+   "tokens_out": 191,
+   "usd": 0.001042,
+   "billed_usd": 0.0005907,
+   "cached_tokens": 6016
+  },
+  {
+   "question": "Which Acts in the archive deal with blackmail?",
+   "ttft": 4.405810199998086,
+   "total": 6.954173300000548,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 5.65,
+    "retrieval": 0.028,
+    "rerank": 1.267,
+    "tools": 0.005,
+    "guardrails": 0.004
+   },
+   "model_calls": 3,
+   "tokens_in": 10458,
+   "tokens_out": 296,
+   "usd": 0.001746,
+   "billed_usd": 0.0009782999999999999,
+   "cached_tokens": 10240
+  },
+  {
+   "question": "Are there ads in The Link placed by a sailor?",
+   "ttft": 6.182551999998395,
+   "total": 6.182551999998395,
+   "path": "held",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 6.17,
+    "retrieval": 0.0,
+    "rerank": 0.0,
+    "tools": 0.01,
+    "guardrails": 0.001
+   },
+   "model_calls": 3,
+   "tokens_in": 5479,
+   "tokens_out": 317,
+   "usd": 0.001012,
+   "billed_usd": 0.00069525,
+   "cached_tokens": 4224
+  },
+  {
+   "question": "Find an ad in The Link that mentions music.",
+   "ttft": 6.955776499999047,
+   "total": 6.955776499999047,
+   "path": "held",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 6.94,
+    "retrieval": 0.0,
+    "rerank": 0.0,
+    "tools": 0.01,
+    "guardrails": 0.001
+   },
+   "model_calls": 3,
+   "tokens_in": 5583,
+   "tokens_out": 378,
+   "usd": 0.001064,
+   "billed_usd": 0.00075705,
+   "cached_tokens": 4096
+  },
+  {
+   "question": "Show me the ad 1921_02_248.",
+   "ttft": 3.8860748000006424,
+   "total": 3.8860748000006424,
+   "path": "held",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.88,
+    "retrieval": 0.0,
+    "rerank": 0.0,
+    "tools": 0.0,
+    "guardrails": 0.0
+   },
+   "model_calls": 3,
+   "tokens_in": 5264,
+   "tokens_out": 147,
+   "usd": 0.000878,
+   "billed_usd": 0.0005706,
+   "cached_tokens": 4096
+  },
+  {
+   "question": "What documents does the archive have?",
+   "ttft": 1.6192054999992251,
+   "total": 4.851772800000617,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 4.85,
+    "retrieval": 0.0,
+    "rerank": 0.0,
+    "tools": 0.0,
+    "guardrails": 0.002
+   },
+   "model_calls": 2,
+   "tokens_in": 5634,
+   "tokens_out": 335,
+   "usd": 0.001046,
+   "billed_usd": 0.0006333,
+   "cached_tokens": 5504
+  },
+  {
+   "question": "Hello! What can you help me with?",
+   "ttft": 0.9351602000024286,
+   "total": 1.9235012999997707,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 1.92,
+    "retrieval": 0,
+    "rerank": 0,
+    "tools": 0,
+    "guardrails": 0.0
+   },
+   "model_calls": 1,
+   "tokens_in": 2100,
+   "tokens_out": 94,
+   "usd": 0.000371,
+   "billed_usd": 0.0002178,
+   "cached_tokens": 2048
+  },
+  {
+   "question": "What is the price of bitcoin today?",
+   "ttft": 0.8749991999939084,
+   "total": 1.3789096999971662,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 1.38,
+    "retrieval": 0,
+    "rerank": 0,
+    "tools": 0,
+    "guardrails": 0.0
+   },
+   "model_calls": 1,
+   "tokens_in": 2099,
+   "tokens_out": 55,
+   "usd": 0.000348,
+   "billed_usd": 0.00019425,
+   "cached_tokens": 2048
+  },
+  {
+   "question": "When did Barrett die?",
+   "ttft": 5.653488399999333,
+   "total": 5.9213818999996874,
+   "path": "live",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 3.27,
+    "retrieval": 0.137,
+    "rerank": 2.485,
+    "tools": 0.018,
+    "guardrails": 0.005
+   },
+   "model_calls": 3,
+   "tokens_in": 11205,
+   "tokens_out": 57,
+   "usd": 0.001715,
+   "billed_usd": 0.00088935,
+   "cached_tokens": 11008
+  },
+  {
+   "question": "Who was the Director of Public Prosecutions in the case of The Link?",
+   "ttft": 7.095415999996476,
+   "total": 7.095415999996476,
+   "path": "held",
+   "stop": "answer",
+   "fallback": false,
+   "stages": {
+    "model": 4.14,
+    "retrieval": 0.076,
+    "rerank": 2.868,
+    "tools": 0.0,
+    "guardrails": 0.006
+   },
+   "model_calls": 3,
+   "tokens_in": 9998,
+   "tokens_out": 118,
+   "usd": 0.001571,
+   "billed_usd": 0.0008409,
+   "cached_tokens": 9728
+  }
+ ]
+}

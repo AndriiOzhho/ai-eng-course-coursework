@@ -256,6 +256,36 @@ def test_critic_stays_silent_when_both_or_no_acts_are_cited():
     assert "critic" not in trace and len(trace["steps"]) == 2
 
 
+# ---------------------------------------------------------------- the critic: a second search before "not found"
+
+NOT_THERE = "The sources do not contain the circulation figure."
+
+
+def searching_again_agent(replies):
+    agent = make_agent(replies)
+    agent.critic = {"search": "CHECK: search again"}
+    return agent
+
+
+def test_not_found_after_one_search_gets_one_more_search():
+    agent = searching_again_agent([reply(calls=[search_call("circulation", "c1")]), reply(NOT_THERE),
+                                   reply(calls=[search_call("copies sold", "c2")]), reply("6,000 copies [law/a#1].")])
+    trace = agent.turn("u", "What was the circulation?")
+    assert trace["answer"] == "6,000 copies [law/a#1]." and trace["searched_again"]
+    assert len(trace["steps"]) == 4
+    assert agent.llm.calls[2]["messages"][-1] == {"role": "system", "content": "CHECK: search again"}
+    assert agent.llm.calls[2]["tools"]                      # it can search: this is not a rewrite of the answer
+
+
+def test_not_found_is_accepted_after_two_searches_and_asked_about_only_once():
+    two = searching_again_agent([reply(calls=[search_call("sales", "c1")]), reply(calls=[search_call("copies", "c2")]),
+                                 reply(NOT_THERE)])
+    assert "searched_again" not in two.turn("u", "q")
+    stubborn = searching_again_agent([reply(calls=[search_call("sales", "c1")]), reply(NOT_THERE), reply(NOT_THERE)])
+    trace = stubborn.turn("u", "q")
+    assert trace["answer"] == NOT_THERE and len(trace["steps"]) == 3
+
+
 # ---------------------------------------------------------------- the critic: ads without citations
 
 AD = "1921_02_121"

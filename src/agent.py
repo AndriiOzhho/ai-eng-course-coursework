@@ -29,6 +29,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from llm import ROOT, Reply, build_model, describe, load_config
+from evals import NOT_FOUND, norm
 from faults import TRANSIENT, FaultInjector
 from guard import BLOCKED_ANSWER, check_question, clean_answer, clean_document, note_unknown_citations
 from pii import mask
@@ -399,6 +400,15 @@ class Agent:
                 if reply.finish_reason == "length":
                     trace["stop"], trace["partial"] = "max_output_tokens", True
                     trace["answer"] = self.mark_cut(reply.content)
+                elif (self.search_again(trace)
+                      and not self.stop_reason(trace, next_input + reply.output_tokens, time.perf_counter() - started)):
+                    trace["searched_again"] = True          # once per turn
+                    messages.append({"role": "system", "content": self.critic["search"]})
+                    next_input += reply.output_tokens + estimate_tokens(self.critic["search"])
+                    trace["answer"] = trace["stop"] = None
+                    if live:
+                        await on_event("reset", {})         # that answer is not the final one
+                    continue
                 else:
                     await self.critique(messages, trace, next_input + reply.output_tokens, started, user_id)
                 break
@@ -554,6 +564,16 @@ class Agent:
         place of the memory note did not win over the language of the question (t29, 0 of 2 twice, 2026-12-13)."""
         wanted = self.memory.facts(user_id).get("language") if self.memory else None
         return wanted if wanted and answer and language_of(answer) != wanted else None
+
+    def search_again(self, trace: dict) -> bool:
+        """The answer says the documents do not have it, but the corpus was searched only once: the fragment may rank
+        below the first five for those words. The prompt asks for a second search; the model often skips it (t04).
+        Unlike the other rules this one runs inside the loop: the tools are still available."""
+        if "search" not in self.critic or trace.get("searched_again"):
+            return False
+        searches = [call for step in trace["steps"] for call in step["tool_calls"]
+                    if call["name"] == "search_corpus" and call["status"] == "ok"]
+        return len(searches) == 1 and any(phrase in norm(trace["answer"] or "") for phrase in NOT_FOUND)
 
     def critic_may_fire(self, trace: dict, user_id: str) -> bool:
         """Could a rule of the critic rewrite the next answer? Known before the model writes it, because the rules

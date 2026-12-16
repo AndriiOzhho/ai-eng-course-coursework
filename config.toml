@@ -105,4 +105,5 @@ ratio = 0.2
 system = "v5"
 tools = "v4"
 partial = "v1"
-critic = "v3"              # the critic: Acts of several years, ads without citations, remembered language (src/agent.py, Agent.critique)
+critic = "v4"              # the critic: Acts of several years, ads without citations, remembered language, a second
+                           # search before "the documents do not have it" (src/agent.py, critique and search_again)
