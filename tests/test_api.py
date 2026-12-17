@@ -209,6 +209,15 @@ def test_stream_passes_the_tokens_of_the_model():
     assert shown_text(events) == events[-1][1]["answer"] == "The Act made it a crime [law/a#1]."
 
 
+def test_the_stream_says_why_a_shown_answer_is_taken_back_for_a_second_search():
+    agent = scripted([reply(calls=[search_call("circulation", "c1")]), reply("The sources do not contain it."),
+                      reply(calls=[search_call("copies sold", "c2")]), reply("Six thousand copies.")])
+    agent.critic = {"search": "CHECK: search again"}
+    events = events_of(client_for(agent).post("/ask/stream", json={"question": "circulation?"}, headers=KEY))
+    assert ("reset", {"reason": "search_again"}) in events and events[-1][1]["searched_again"]
+    assert shown_text([e for e in events if e[0] in ("token", "reset")]) == "Six thousand copies."
+
+
 def test_stream_holds_back_an_answer_that_the_critic_may_rewrite():
     acts = ToolResult("[two Acts]", ["legislation/1885_act__original#5", "legislation/1922_act__original#2"])
     first, revised = "Only 1885 [legislation/1885_act__original#5].", "Both [legislation/1885_act__original#5] " \

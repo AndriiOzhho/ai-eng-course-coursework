@@ -351,7 +351,7 @@ ERROR:    ALERT {"at": "2026-12-15T13:10:26+00:00", "alert": "model_failures", "
 
 | Команда | Що робить | Платна |
 |---|---|---|
-| `python -m pytest tests/` | 217 тестів: модель і Redis підмінені (`fakeredis`, фальшива модель), у мережу не ходять; те саме виконує CI на кожен push | ні |
+| `python -m pytest tests/` | 218 тестів: модель і Redis підмінені (`fakeredis`, фальшива модель), у мережу не ходять; те саме виконує CI на кожен push | ні |
 | `python main.py eval --lint` | перевіряє файл задач `evals/tasks.json` (34 задачі) | ні |
 | `python main.py eval --repeat 3` | прогін набору задач на справжній моделі з детермінованими перевірками | так, ≈ $0.10 |
 | `python bench/retrieval.py` | якість пошуку на 20 питаннях (recall@5, MRR) | ні |

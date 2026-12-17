@@ -408,7 +408,7 @@ class Agent:
                     next_input += reply.output_tokens + estimate_tokens(self.critic["search"])
                     trace["answer"] = trace["stop"] = None
                     if live:
-                        await on_event("reset", {})         # that answer is not the final one
+                        await on_event("reset", {"reason": "search_again"})      # that answer is not the final one
                     continue
                 else:
                     await self.critique(messages, trace, next_input + reply.output_tokens, started, user_id)

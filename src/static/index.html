@@ -180,12 +180,12 @@ function element(tag, className = "", text = "") {
   return node;
 }
 
-// three pulsing dots while there is nothing to read yet
-function waiting(box) {
+// three pulsing dots while there is nothing to read yet, with a word on why when a shown text was taken back
+function waiting(box, why = "") {
   const dots = element("span", "dots");
   dots.setAttribute("aria-label", "Шукаю відповідь");
   dots.append(element("i"), element("i"), element("i"));
-  box.replaceChildren(dots);
+  box.replaceChildren(dots, ...(why ? [element("span", "muted", ` ${why}`)] : []));
 }
 
 function newConversation() {
@@ -383,7 +383,7 @@ async function ask(question) {
     const response = await post("/ask/stream", { question, conversation_id: conversationId });
     if (!response.ok) return fail(await refusal(response));
     $("question").value = "";
-    let written = "", ended = false;
+    let written = "", why = "", ended = false;
     for await (const { name, data } of eventsOf(response)) {
       if (name === "step") {
         countTool(tools, data);
@@ -392,7 +392,8 @@ async function ask(question) {
         text.textContent = written += data.text;
       } else if (name === "reset") {
         written = "";
-        waiting(text);
+        if (data.reason === "search_again") why = "Нічого не знайдено з першого разу, шукаю іншими словами…";
+        waiting(text, why);
       } else if (name === "done") {
         ended = true;
         finish(reply, text, data);
