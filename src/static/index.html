@@ -6,14 +6,12 @@
 <title>The Link: дослідницький асистент</title>
 <style>
   :root { color-scheme: light; --page: #f3ead7; --field: #fbf6ea; --mine: #e6dcc2; --ink: #2b2620; --line: #a8966f88;
-          --muted: #776b55; --accent: #c04000; --warn: #9c6316; --bad: #b52b2b; --side: 280px; }
+          --muted: #776b55; --accent: #c04000; --warn: #9c6316; --bad: #b52b2b; --side: 250px; }
   * { box-sizing: border-box; }
   body { font: 16px/1.5 system-ui, sans-serif; max-width: 1120px; margin: 0 auto; padding: 16px; height: 100vh;
          display: flex; flex-direction: column; gap: 8px; background: var(--page); color: var(--ink); }
   h1 { font-size: 1.4rem; margin: 0 0 4px; }
-  header { display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: flex-start; }
-  header .title { flex: 1 1 420px; }
-  header .user { flex: 0 1 280px; }
+  header { align-items: start; }
   label[for=key] { display: block; margin-bottom: 4px; font-weight: 600; }
   input, textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px;
                     background: var(--field); color: inherit; }
@@ -43,12 +41,13 @@
   button:disabled { opacity: .5; cursor: default; }
   p { margin: 0; }
   .muted { color: var(--muted); }
+  [hidden] { display: none !important; }
   footer { min-height: 2.6em; font-size: .8rem; line-height: 1.3; color: var(--muted); }
   #totals { text-align: right; white-space: pre-line; }
   input[type=checkbox] { accent-color: var(--accent); }
 
   /* two frames over the input row, on the same two columns: the conversation and the examples */
-  main, #form, footer { display: grid; grid-template-columns: minmax(0, 1fr) var(--side); gap: 8px; }
+  header, main, #form, footer { display: grid; grid-template-columns: minmax(0, 1fr) var(--side); gap: 8px; }
   main { flex: 1; min-height: 320px; grid-template-rows: minmax(0, 1fr); }
   #chat, aside { overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; }
   #chat { padding: 14px; display: flex; flex-direction: column; gap: 14px; }
@@ -57,7 +56,7 @@
   aside h2:first-child { margin-top: 0; }
   aside button { display: block; width: 100%; margin-bottom: 6px; padding: 5px 10px; text-align: left;
                  font-size: .9rem; }
-  .question, .reply { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; max-width: 86%;
+  .question, .reply { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; max-width: 96%;
                       overflow-wrap: anywhere; }
   .question { align-self: flex-end; background: var(--mine); white-space: pre-wrap; }
   .reply { align-self: flex-start; background: var(--field); }
@@ -68,7 +67,7 @@
   .chips:not(:empty) { margin-bottom: 8px; }
   .chip { border: 1px solid var(--line); border-radius: 10px; padding: 0 8px; font-size: .8rem; color: var(--muted); }
   .chip.bad { border-color: var(--bad); color: var(--bad); }
-  .meta { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 4px; font-size: .8rem;
+  .meta { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 4px; font-size: .75rem;
           color: var(--muted); }
   .badge { border: 1px solid var(--warn); color: var(--warn); border-radius: 10px; padding: 0 8px; }
   details { margin-top: 8px; font-size: .9rem; }
@@ -92,7 +91,7 @@
 
   @media (max-width: 720px) {
     body { height: auto; }
-    main, #form, footer { grid-template-columns: minmax(0, 1fr); }
+    header, main, #form, footer { grid-template-columns: minmax(0, 1fr); }
     main { grid-template-rows: auto auto; }
     #chat { max-height: 70vh; min-height: 240px; }
   }
@@ -165,6 +164,7 @@ const BLOCKED = "Запит заблоковано: він намагаєтьс�
 const OUTCOME = { saved: "Збережено.", already_saved: "Це вже збережено раніше, тому дубль не створено.",
                   cancelled: "Скасовано, нічого не змінено." };
 const STEP = { ok: "готово", pending: "чекає підтвердження", skipped: "пропущено", error: "не вдалося" };
+const DECIDED = { saved: "збережено", already_saved: "вже було збережено", cancelled: "скасовано" };
 const ROLE = { researcher: "дослідник", archivist: "архівіст", operator: "оператор" };
 const PREFERENCE = { language: "мова відповідей", answer_length: "довжина відповідей", focus: "сфера інтересу" };
 
@@ -252,7 +252,9 @@ function showTools(box, tools) {
   box.replaceChildren(...[...tools].map(([name, { count, status, kind }]) => {
     const outcome = kind === "denied" ? "немає доступу" : STEP[status] || status;
     const times = count > 1 ? ` ×${count}` : "";
-    return element("span", status === "error" ? "chip bad" : "chip", `${name}${times}: ${outcome}`);
+    const chip = element("span", status === "error" ? "chip bad" : "chip", `${name}${times}: ${outcome}`);
+    chip.dataset.tool = name;
+    return chip;
   }));
 }
 
@@ -291,6 +293,9 @@ function actionBox(action) {
           ? "Така нотатка вже є, тому другу не створено."
           : OUTCOME[result.status] || result.message;
         buttons.remove();
+        // the step said "waiting for confirmation": it is not waiting any more
+        const chip = box.closest(".reply").querySelector(`.chip[data-tool="${action.tool}"]`);
+        if (chip) chip.textContent = `${action.tool}: ${DECIDED[result.status] || result.status}`;
         if (result.status === "saved" && action.tool === "save_note") blinkNotes();
         return;
       }
