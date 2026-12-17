@@ -34,6 +34,15 @@ class Me(BaseModel):
     operator: bool          # may read /metrics
 
 
+class Note(BaseModel):
+    """A saved note of the user of the key."""
+    id: str
+    created: str
+    title: str
+    text: str
+    sources: list[str]
+
+
 class AskResponse(BaseModel):
     trace_id: str
     answer: str

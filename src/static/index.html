@@ -21,6 +21,22 @@
   #role { display: inline-block; margin-top: 8px; border: 1px solid var(--accent); color: var(--accent);
           border-radius: 6px; padding: 1px 10px; font-size: .9rem; }
   #role.unknown { border-color: var(--bad); color: var(--bad); }
+  .who { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; }
+  .who #role { margin-top: 0; }
+  #notes-open { margin-left: auto; padding: 0 12px; font-size: 1.3rem; line-height: 1.5; color: var(--accent); }
+  dialog { width: min(640px, 92vw); max-height: 80vh; overflow-y: auto; border: 1px solid var(--line);
+           border-radius: 10px; background: var(--page); color: var(--ink); }
+  dialog::backdrop { background: #0006; }
+  dialog h2 { font-size: 1.1rem; margin: 0 0 8px; }
+  .note-row { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 8px; }
+  .note { flex: 1; min-width: 0; margin: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px;
+          background: var(--field); overflow-wrap: anywhere; }
+  .remove { border-color: var(--bad); color: var(--bad); padding: 7px 12px; }
+  #notes-open.saved { border-color: var(--bad); box-shadow: 0 0 0 2px var(--bad); animation: blink .6s step-end 4; }
+  @keyframes blink { 50% { border-color: var(--line); box-shadow: none; } }
+  @media (prefers-reduced-motion: reduce) { #notes-open.saved { animation: none; } }
+  .note summary { color: var(--ink); }
+  .note .body { white-space: pre-wrap; margin: 8px 0; }
   button { font: inherit; padding: 7px 14px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer;
            background: var(--field); color: inherit; }
   button.main { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -92,9 +108,18 @@
   <div class="user">
     <label for="key">Ключ API</label>
     <input id="key" type="password" autocomplete="off" placeholder="ключ із API_KEYS у .env">
-    <div id="role" role="status" hidden></div>
+    <div class="who">
+      <div id="role" role="status" hidden></div>
+      <button type="button" id="notes-open" title="Мої нотатки" aria-label="Мої нотатки" hidden>✉</button>
+    </div>
   </div>
 </header>
+
+<dialog id="notes">
+  <h2>Мої нотатки</h2>
+  <div id="notes-list"></div>
+  <button type="button" id="notes-close">Закрити</button>
+</dialog>
 
 <main>
   <section id="chat" aria-live="polite"></section>
@@ -266,6 +291,7 @@ function actionBox(action) {
           ? "Така нотатка вже є, тому другу не створено."
           : OUTCOME[result.status] || result.message;
         buttons.remove();
+        if (result.status === "saved" && action.tool === "save_note") blinkNotes();
         return;
       }
       outcome.textContent = await refusal(response);          // 503: the action stays, it may be confirmed again
@@ -381,6 +407,58 @@ async function ask(question) {
   }
 }
 
+// The time of a note is kept in UTC ("2026-12-17 16:27:00"): shown in the reader's own time.
+function savedAt(created) {
+  return new Date(`${created.replace(" ", "T")}Z`).toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", year: "numeric",
+                                          hour: "2-digit", minute: "2-digit" });
+}
+
+// One note of the list: the title opens it; the red cross deletes it and asks once before doing so.
+function noteBox(note) {
+  const row = element("div", "note-row"), box = element("details", "note");
+  const copy = element("button", "", "Копіювати"), remove = element("button", "remove", "✕");
+  const outcome = element("p", "muted");
+  box.append(element("summary", "", `${note.title} (збережено ${savedAt(note.created)})`),
+             element("div", "body", note.text));
+  if (note.sources.length) box.append(element("p", "muted", `Джерела: ${note.sources.join(", ")}`));
+  box.append(copy, outcome);
+  copy.addEventListener("click", async () => {
+    const copied = await navigator.clipboard.writeText(note.text).then(() => true, () => false);
+    outcome.textContent = copied ? "Скопійовано." : "Не вдалося скопіювати: виділіть текст і натисніть Ctrl+C.";
+  });
+
+  remove.title = "Видалити нотатку";
+  remove.setAttribute("aria-label", remove.title);
+  let asked = false;
+  remove.addEventListener("click", async () => {
+    if (!asked) {
+      asked = true;
+      remove.textContent = "Видалити?";
+      return;
+    }
+    const response = await fetch(`/notes/${encodeURIComponent(note.id)}`,
+                                 { method: "DELETE", headers: { "X-API-Key": $("key").value.trim() } }).catch(() => null);
+    if (response?.ok || response?.status === 404) await showNotes();
+    else remove.textContent = "Не вдалося";
+  });
+  row.append(box, remove);
+  return row;
+}
+
+// a red frame around the envelope for a couple of seconds: there is something new behind it
+function blinkNotes() {
+  $("notes-open").classList.add("saved");
+  setTimeout(() => $("notes-open").classList.remove("saved"), 2400);
+}
+
+async function showNotes() {
+  const response = await fetch("/notes", { headers: { "X-API-Key": $("key").value.trim() } }).catch(() => null);
+  const notes = response?.ok ? await response.json() : null;
+  $("notes-list").replaceChildren(
+    ...(notes?.length ? notes.reverse().map(noteBox)                        // the newest first
+      : [element("p", "muted", notes ? "Збережених нотаток немає." : "Не вдалося отримати нотатки.")]));
+}
+
 // The role comes from the server: the page cannot tell it from the key.
 async function showRole() {
   const key = $("key").value.trim();
@@ -398,6 +476,7 @@ async function showRole() {
   }
   $("role").textContent = name;
   $("role").hidden = !name;
+  $("notes-open").hidden = !name || !known;
   $("role").classList.toggle("unknown", !known);
 }
 
@@ -418,6 +497,11 @@ document.querySelectorAll("[data-example]").forEach(button => {
 });
 
 $("talk").addEventListener("change", showHint);
+$("notes-open").addEventListener("click", async () => {
+  await showNotes();
+  $("notes").showModal();
+});
+$("notes-close").addEventListener("click", () => $("notes").close());
 $("question").addEventListener("keydown", event => {
   if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();

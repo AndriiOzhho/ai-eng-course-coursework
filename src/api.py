@@ -41,7 +41,7 @@ from alerts import ModelFailureAlert
 from llm import ROOT, FallbackLLM, find_env, load_config
 from metrics import Metrics
 from pii import mask
-from schemas import (AskRequest, AskResponse, ConfirmRequest, ConfirmResponse, JobAccepted, JobStatus, Me, PendingAction,
+from schemas import (AskRequest, AskResponse, ConfirmRequest, ConfirmResponse, JobAccepted, JobStatus, Me, Note, PendingAction,
                      Usage)
 
 log = logging.getLogger("uvicorn.error")
@@ -366,6 +366,19 @@ def page():
 def me(caller: Caller = Depends(current_caller), agent: Agent = Depends(get_agent)):
     """Who the key belongs to, so that the page can show the role. No model call, no budget."""
     return Me(user=caller.user, groups=agent.groups_for(caller.user), operator=caller.user in SETTINGS.operators)
+
+
+# the notes of the user of the key, and only those: the user comes from the key, never from the request
+@app.get("/notes", response_model=list[Note])
+def notes(caller: Caller = Depends(current_caller), agent: Agent = Depends(get_agent)):
+    saved = agent.tools["save_note"].store.notes(caller.user)
+    return [Note(id=n["key"], **{k: n[k] for k in ("created", "title", "text", "sources")}) for n in saved]
+
+
+@app.delete("/notes/{note_id}", status_code=204)
+def delete_note(note_id: str, caller: Caller = Depends(current_caller), agent: Agent = Depends(get_agent)):
+    if not agent.tools["save_note"].store.delete(caller.user, note_id):
+        raise HTTPException(status_code=404, detail="You have no note with this id")
 
 
 @app.get("/health")

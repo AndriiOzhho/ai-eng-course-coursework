@@ -308,6 +308,18 @@ def test_an_action_runs_only_after_the_confirmation(tmp_path):
     assert len(store.notes("researcher")) == 1
 
 
+def test_the_saved_notes_can_be_read_and_deleted_by_their_owner_only(tmp_path):
+    agent, store = agent_with_notes(tmp_path)
+    client = client_for(agent)
+    client.post(f"/actions/{propose(client)['id']}/confirm", json={"approve": True}, headers=KEY)
+    note = client.get("/notes", headers=KEY).json()[0]
+    assert note["title"] and note["text"] and client.get("/notes", headers=OTHER_KEY).json() == []
+    assert client.delete(f"/notes/{note['id']}", headers=OTHER_KEY).status_code == 404
+    assert client.get("/notes").status_code == 401 and len(store.notes("researcher")) == 1
+    assert client.delete(f"/notes/{note['id']}", headers=KEY).status_code == 204
+    assert store.notes("researcher") == [] and client.delete(f"/notes/{note['id']}", headers=KEY).status_code == 404
+
+
 def test_a_refused_action_does_nothing(tmp_path):
     agent, store = agent_with_notes(tmp_path)
     client = client_for(agent)

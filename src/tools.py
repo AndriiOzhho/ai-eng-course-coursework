@@ -18,7 +18,7 @@ import re
 import threading
 import time
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from typing import Literal
@@ -288,6 +288,7 @@ class NoteStore:
 
     def __init__(self, folder: Path):
         self.folder = Path(folder)
+        self.lock = threading.Lock()        # a save and a deletion at the same time must not lose a note
 
     @staticmethod
     def key(user: str, args: SaveNoteArgs) -> str:
@@ -304,12 +305,28 @@ class NoteStore:
             return []
         return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
+    def delete(self, user: str, key: str) -> bool:
+        """Remove one note of this user; False if the user has no note with this key. Only the person does this,
+        through the API: the agent has no tool that deletes."""
+        with self.lock:
+            notes = self.notes(user)
+            kept = [note for note in notes if note["key"] != key]
+            if len(kept) == len(notes):
+                return False
+            self.path(user).write_text("".join(json.dumps(n, ensure_ascii=False) + "\n" for n in kept),
+                                       encoding="utf-8")
+            return True
+
     def save(self, user: str, args: SaveNoteArgs, key: str) -> dict:
         """Write the note once. Returns {"status": "saved" | "already_saved", "note": ...}."""
+        with self.lock:
+            return self._save(user, args, key)
+
+    def _save(self, user: str, args: SaveNoteArgs, key: str) -> dict:
         for note in self.notes(user):
             if note["key"] == key:
                 return {"status": "already_saved", "note": note}
-        note = {"created": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "key": key, "user": user,
+        note = {"created": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"), "key": key, "user": user,
                 **args.model_dump()}
         self.folder.mkdir(parents=True, exist_ok=True)
         with self.path(user).open("a", encoding="utf-8") as f:
