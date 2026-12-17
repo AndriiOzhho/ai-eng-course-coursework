@@ -33,7 +33,7 @@ from evals import NOT_FOUND, norm
 from faults import TRANSIENT, FaultInjector
 from guard import BLOCKED_ANSWER, check_question, clean_answer, clean_document, note_unknown_citations
 from pii import mask
-from memory import MemoryStore, Remember, language_of
+from memory import MemoryStore, Remember, cyrillic_share, language_of
 
 LANGUAGE_NAMES = {"en": "English", "uk": "Ukrainian"}
 from tools import (ARG_MODELS, ListDocuments, NoteStore, SaveNote, SearchCorpus, ToolFormatError, ToolRefused,
@@ -568,6 +568,15 @@ class Agent:
         wanted = self.memory.facts(user_id).get("language") if self.memory else None
         return wanted if wanted and answer and language_of(answer) != wanted else None
 
+    def question_language_lost(self, user_id: str, trace: dict) -> bool:
+        """A Ukrainian question answered all but entirely in English: the prompt asks for the language of the user,
+        and the model sometimes follows the language of the sources instead (seen 2026-12-17). A Ukrainian answer
+        that quotes English sources is fine, hence the low threshold. A remembered language goes before this."""
+        if self.memory and self.memory.facts(user_id).get("language"):
+            return False
+        answer = trace["answer"] or ""
+        return bool(answer) and language_of(trace["question"]) == "uk" and cyrillic_share(answer) < 0.2
+
     def search_again(self, trace: dict) -> bool:
         """The answer says the documents do not have it, but the corpus was searched only once: the fragment may rank
         below the first five for those words. The prompt asks for a second search; the model often skips it (t04).
@@ -610,9 +619,14 @@ class Agent:
         if language:
             notes.append(self.critic["language"].format(language=LANGUAGE_NAMES.get(language, language)))
             info["language"] = language
+        lost = "question_language" in self.critic and self.question_language_lost(user_id, trace)
+        if lost:
+            notes.append(self.critic["question_language"])
+            info["language"] = language = "uk"
         if not notes:
             return
-        trace["critic"] = {"rules": [r for r, hit in (("acts", acts), ("ads", ads), ("language", language)) if hit],
+        trace["critic"] = {"rules": [r for r, hit in (("acts", acts), ("ads", ads), ("language", language and not lost),
+                                                      ("question_language", lost)) if hit],
                            **info, "revised": False}
         if self.stop_reason(trace, next_input, time.perf_counter() - started):
             trace["critic"]["skipped"] = "limits"

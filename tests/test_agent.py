@@ -286,6 +286,29 @@ def test_not_found_is_accepted_after_two_searches_and_asked_about_only_once():
     assert trace["answer"] == NOT_THERE and len(trace["steps"]) == 3
 
 
+# ---------------------------------------------------------------- the critic: the language of the question
+
+
+def language_agent(replies):
+    agent = make_agent(replies)
+    agent.critic = {"question_language": "CHECK: answer in Ukrainian"}
+    return agent
+
+
+def test_an_english_answer_to_a_ukrainian_question_is_rewritten():
+    agent = language_agent([reply("The fine was 100 pounds."), reply("Штраф становив 100 фунтів.")])
+    trace = agent.turn("u", "Який був штраф?")
+    assert trace["answer"] == "Штраф становив 100 фунтів." and trace["critic"]["rules"] == ["question_language"]
+    assert trace["critic"]["language"] == "uk" and agent.llm.calls[1]["tools"] is None
+
+
+def test_a_quote_in_a_ukrainian_answer_and_an_english_question_stay_as_they_are():
+    quoting = language_agent([reply("Текст оголошення: WARRANT OFFICER (Ireland), 35, tall, fair.")])
+    assert "critic" not in quoting.turn("u", "Покажи оголошення")
+    english = language_agent([reply("The fine was 100 pounds.")])
+    assert "critic" not in english.turn("u", "What was the fine?")
+
+
 # ---------------------------------------------------------------- the critic: ads without citations
 
 AD = "1921_02_121"

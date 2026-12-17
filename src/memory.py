@@ -44,11 +44,15 @@ MEMORY_KEYS = {
 }
 
 
+def cyrillic_share(text: str) -> float:
+    """The share of Cyrillic among the letters; the ids in square brackets are left out."""
+    letters = re.findall(r"[^\W\d_]", re.sub(r"\[[^\]]*\]", "", text))
+    return sum(1 for c in letters if "\u0400" <= c <= "\u04FF") / len(letters) if letters else 0.0
+
+
 def language_of(text: str) -> str:
     """'uk' if most letters are Cyrillic, otherwise 'en' (ids and quotes of English sources stay in Latin)."""
-    letters = re.findall(r"[^\W\d_]", re.sub(r"\[[^\]]*\]", "", text))
-    cyrillic = sum(1 for c in letters if "\u0400" <= c <= "\u04FF")
-    return "uk" if letters and cyrillic / len(letters) > 0.5 else "en"
+    return "uk" if cyrillic_share(text) > 0.5 else "en"
 
 
 class RememberArgs(BaseModel):

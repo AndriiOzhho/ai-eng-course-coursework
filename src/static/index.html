@@ -6,7 +6,7 @@
 <title>The Link: дослідницький асистент</title>
 <style>
   :root { color-scheme: light; --page: #f3ead7; --field: #fbf6ea; --mine: #e6dcc2; --ink: #2b2620; --line: #a8966f88;
-          --muted: #776b55; --accent: #2f6fd0; --warn: #9c6316; --bad: #b52b2b; }
+          --muted: #776b55; --accent: #7d2e3c; --warn: #9c6316; --bad: #b52b2b; --side: 280px; }
   * { box-sizing: border-box; }
   body { font: 16px/1.5 system-ui, sans-serif; max-width: 1120px; margin: 0 auto; padding: 16px; height: 100vh;
          display: flex; flex-direction: column; gap: 8px; background: var(--page); color: var(--ink); }
@@ -27,12 +27,17 @@
   button:disabled { opacity: .5; cursor: default; }
   p { margin: 0; }
   .muted { color: var(--muted); }
-  #totals { text-align: right; min-height: 1.3em; font-size: .85rem; color: var(--muted); }
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; min-height: 1.3em;
+           font-size: .8rem; color: var(--muted); }
+  #totals { margin-left: auto; white-space: nowrap; }
+  input[type=checkbox] { accent-color: var(--accent); }
 
-  /* the conversation and the examples share one framed area that takes the rest of the screen */
-  main { flex: 1; min-height: 320px; display: flex; border: 1px solid var(--line); border-radius: 10px; }
-  #chat { flex: 1; min-width: 0; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
-  aside { width: 230px; overflow-y: auto; padding: 12px; border-left: 1px solid var(--line); }
+  /* two frames over the input row, on the same two columns: the conversation and the examples */
+  main, #form { display: grid; grid-template-columns: minmax(0, 1fr) var(--side); gap: 8px; }
+  main { flex: 1; min-height: 320px; grid-template-rows: minmax(0, 1fr); }
+  #chat, aside { overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; }
+  #chat { padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+  aside { padding: 12px; }
   aside h2 { font-size: .85rem; margin: 12px 0 6px; color: var(--muted); }
   aside h2:first-child { margin-top: 0; }
   aside button { display: block; width: 100%; margin-bottom: 6px; padding: 5px 10px; text-align: left;
@@ -42,6 +47,7 @@
   .question { align-self: flex-end; background: var(--mine); white-space: pre-wrap; }
   .reply { align-self: flex-start; background: var(--field); }
   .text { white-space: pre-wrap; }
+  .block + .block { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
   .text.failed { color: var(--bad); }
   .chips, .meta { display: flex; flex-wrap: wrap; gap: 4px 10px; }
   .chips:not(:empty) { margin-bottom: 8px; }
@@ -57,19 +63,23 @@
   .action .what { white-space: pre-wrap; margin: 6px 0; }
   .row { display: flex; gap: 8px; align-items: center; }
 
-  #form { display: flex; gap: 8px; align-items: stretch; }
-  #question { flex: 1; min-width: 0; resize: vertical; }
+  #question { min-width: 0; resize: vertical; }
+  .send { display: flex; gap: 8px; }
+  .send #ask { flex: 1; }
   .talk { display: flex; gap: 6px; align-items: center; padding: 0 12px; border: 1px solid var(--line);
           border-radius: 6px; background: var(--field); cursor: pointer; white-space: nowrap; }
-  #hint { font-size: .8rem; color: var(--muted); }
+  .dots { display: inline-flex; gap: 6px; padding: 6px 0; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); animation: wait 1.2s infinite; }
+  .dots i:nth-child(2) { animation-delay: .2s; }
+  .dots i:nth-child(3) { animation-delay: .4s; }
+  @keyframes wait { 0%, 60%, 100% { opacity: .25; transform: none; } 30% { opacity: 1; transform: translateY(-5px); } }
+  @media (prefers-reduced-motion: reduce) { .dots i { animation: none; opacity: .6; } }
 
   @media (max-width: 720px) {
     body { height: auto; }
-    main { flex-direction: column; }
-    aside { width: auto; border-left: 0; border-top: 1px solid var(--line); }
-    #chat { max-height: 70vh; }
-    #form { flex-wrap: wrap; }
-    #question { flex-basis: 100%; }
+    main, #form { grid-template-columns: minmax(0, 1fr); }
+    main { grid-template-rows: auto auto; }
+    #chat { max-height: 70vh; min-height: 240px; }
   }
 </style>
 </head>
@@ -86,8 +96,6 @@
     <div id="role" role="status" hidden></div>
   </div>
 </header>
-
-<div id="totals"></div>
 
 <main>
   <section id="chat" aria-live="polite"></section>
@@ -111,12 +119,17 @@
 
 <form id="form">
   <textarea id="question" rows="2" maxlength="2000" required placeholder="Питання до архіву…" aria-label="Питання"></textarea>
-  <label class="talk" title="Наступне питання продовжує попередні">
-    <input type="checkbox" id="talk" checked> розмова
-  </label>
-  <button class="main" id="ask">Надіслати</button>
+  <div class="send">
+    <label class="talk" title="Наступне питання продовжує попередні">
+      <input type="checkbox" id="talk" checked> розмова
+    </label>
+    <button class="main" id="ask">Запитати</button>
+  </div>
 </form>
-<p id="hint"></p>
+<footer>
+  <span id="hint"></span>
+  <span id="totals"></span>
+</footer>
 
 <script>
 // Everything the model, a document or the server wrote goes to the page with textContent only: no markup, so an
@@ -143,6 +156,14 @@ function element(tag, className = "", text = "") {
   return node;
 }
 
+// three pulsing dots while there is nothing to read yet
+function waiting(box) {
+  const dots = element("span", "dots");
+  dots.setAttribute("aria-label", "Шукаю відповідь");
+  dots.append(element("i"), element("i"), element("i"));
+  box.replaceChildren(dots);
+}
+
 function newConversation() {
   // the server keeps the messages; the page only names the conversation
   conversationId = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
@@ -158,8 +179,8 @@ function showTotals() {
 
 function showHint() {
   $("hint").textContent = $("talk").checked
-    ? "Розмова увімкнена: асистент пам'ятає попередні питання (наприклад, після оголошення спитайте «а його розбір?»). Enter — надіслати."
-    : "Розмова вимкнена: кожне питання окреме, попередні очищаються. Enter — надіслати.";
+    ? "Розмова увімкнена: асистент пам'ятає попередні питання (наприклад, після оголошення спитайте «а його розбір?»). Enter — запитати."
+    : "Розмова вимкнена: кожне питання окреме, попередні очищаються. Enter — запитати.";
 }
 
 function scrollDown() {
@@ -273,8 +294,20 @@ function sourcesBox(sources, answer) {
   return box;
 }
 
+// The finished answer in blocks: a thin line after every paragraph that cites a source, so that each statement stays
+// with its source and apart from the next one.
+function layOut(box, answer) {
+  const blocks = [[]];
+  for (const paragraph of answer.split(/\n\s*\n/)) {
+    blocks.at(-1).push(paragraph);
+    if (paragraph.search(CITATION) >= 0) blocks.push([]);
+  }
+  box.replaceChildren(...blocks.filter(block => block.length).map(block => element("div", "block", block.join("\n\n"))));
+}
+
 function finish(reply, text, result) {
   if (result.stop === "blocked") text.textContent = BLOCKED;
+  else layOut(text, result.answer);
   if (result.sources.length) reply.append(sourcesBox(result.sources, result.answer));
   if (result.pending_action) reply.append(actionBox(result.pending_action));
 
@@ -304,7 +337,8 @@ function finish(reply, text, result) {
 async function ask(question) {
   if (!$("talk").checked) newConversation();
   if (!totals.questions) $("chat").replaceChildren();
-  const reply = element("div", "reply"), chips = element("div", "chips"), text = element("div", "text", "…");
+  const reply = element("div", "reply"), chips = element("div", "chips"), text = element("div", "text");
+  waiting(text);
   const tools = new Map();
   reply.append(chips, text);
   $("chat").append(element("div", "question", question), reply);
@@ -327,7 +361,7 @@ async function ask(question) {
         text.textContent = written += data.text;
       } else if (name === "reset") {
         written = "";
-        text.textContent = "…";
+        waiting(text);
       } else if (name === "done") {
         ended = true;
         finish(reply, text, data);
