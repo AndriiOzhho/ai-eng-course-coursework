@@ -6,7 +6,7 @@
 <title>The Link: дослідницький асистент</title>
 <style>
   :root { color-scheme: light; --page: #f3ead7; --field: #fbf6ea; --mine: #e6dcc2; --ink: #2b2620; --line: #a8966f88;
-          --muted: #776b55; --accent: #7d2e3c; --warn: #9c6316; --bad: #b52b2b; --side: 280px; }
+          --muted: #776b55; --accent: #c04000; --warn: #9c6316; --bad: #b52b2b; --side: 280px; }
   * { box-sizing: border-box; }
   body { font: 16px/1.5 system-ui, sans-serif; max-width: 1120px; margin: 0 auto; padding: 16px; height: 100vh;
          display: flex; flex-direction: column; gap: 8px; background: var(--page); color: var(--ink); }
@@ -27,13 +27,12 @@
   button:disabled { opacity: .5; cursor: default; }
   p { margin: 0; }
   .muted { color: var(--muted); }
-  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; min-height: 1.3em;
-           font-size: .8rem; color: var(--muted); }
-  #totals { margin-left: auto; white-space: nowrap; }
+  footer { min-height: 2.6em; font-size: .8rem; line-height: 1.3; color: var(--muted); }
+  #totals { text-align: right; white-space: pre-line; }
   input[type=checkbox] { accent-color: var(--accent); }
 
   /* two frames over the input row, on the same two columns: the conversation and the examples */
-  main, #form { display: grid; grid-template-columns: minmax(0, 1fr) var(--side); gap: 8px; }
+  main, #form, footer { display: grid; grid-template-columns: minmax(0, 1fr) var(--side); gap: 8px; }
   main { flex: 1; min-height: 320px; grid-template-rows: minmax(0, 1fr); }
   #chat, aside { overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; }
   #chat { padding: 14px; display: flex; flex-direction: column; gap: 14px; }
@@ -77,7 +76,7 @@
 
   @media (max-width: 720px) {
     body { height: auto; }
-    main, #form { grid-template-columns: minmax(0, 1fr); }
+    main, #form, footer { grid-template-columns: minmax(0, 1fr); }
     main { grid-template-rows: auto auto; }
     #chat { max-height: 70vh; min-height: 240px; }
   }
@@ -167,14 +166,14 @@ function waiting(box) {
 function newConversation() {
   // the server keeps the messages; the page only names the conversation
   conversationId = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
-  totals = { questions: 0, usd: 0, seconds: 0, tokens: 0 };
+  totals = { questions: 0, usd: 0, seconds: 0, tokensIn: 0, tokensOut: 0 };
   $("chat").replaceChildren(element("p", "muted", "Поставте питання або виберіть приклад праворуч."));
   $("totals").textContent = "";
 }
 
 function showTotals() {
-  $("totals").textContent = `Розмова — питань: ${totals.questions} · $${totals.usd.toFixed(5)} · ` +
-    `${totals.seconds.toFixed(1)} с · токенів: ${totals.tokens.toLocaleString("uk")}`;
+  $("totals").textContent = `Розмова — питань: ${totals.questions} · $${totals.usd.toFixed(5)} · ${totals.seconds.toFixed(1)} с\n` +
+    `токенів: ${totals.tokensIn.toLocaleString("uk")} вхід, ${totals.tokensOut.toLocaleString("uk")} вихід`;
 }
 
 function showHint() {
@@ -323,14 +322,15 @@ function finish(reply, text, result) {
   ].filter(Boolean);
   meta.append(...badges.map(badge => element("span", "badge", badge)));
   const facts = [`викликів моделі: ${usage.model_calls}`, `${usage.seconds.toFixed(1)} с`, `$${usage.usd.toFixed(5)}`,
-                 `токенів: ${usage.tokens_in} + ${usage.tokens_out}`, `trace ${result.trace_id}`];
+                 `токенів: ${usage.tokens_in} вхід, ${usage.tokens_out} вихід`, `trace ${result.trace_id}`];
   meta.append(...facts.map(fact => element("span", "", fact)));
   reply.append(meta);
 
   totals.questions += 1;
   totals.usd += usage.usd;
   totals.seconds += usage.seconds;
-  totals.tokens += usage.tokens_in + usage.tokens_out;
+  totals.tokensIn += usage.tokens_in;
+  totals.tokensOut += usage.tokens_out;
   showTotals();
 }
 
