@@ -33,6 +33,7 @@ from fastapi.sse import EventSourceResponse, ServerSentEvent
 from redis.exceptions import RedisError
 
 import cache
+import conversation
 import jobs
 import quota
 from agent import Agent, Session, save_trace
@@ -40,7 +41,7 @@ from alerts import ModelFailureAlert
 from llm import ROOT, FallbackLLM, find_env, load_config
 from metrics import Metrics
 from pii import mask
-from schemas import (AskRequest, AskResponse, ConfirmRequest, ConfirmResponse, JobAccepted, JobStatus, PendingAction,
+from schemas import (AskRequest, AskResponse, ConfirmRequest, ConfirmResponse, JobAccepted, JobStatus, Me, PendingAction,
                      Usage)
 
 log = logging.getLogger("uvicorn.error")
@@ -90,6 +91,7 @@ class ApiSettings:
     daily_usd_per_key: float = 1.0
     cache_ttl_s: int = 3600
     job_ttl_s: int = 86400
+    conversation_ttl_s: int = 3600                 # a conversation is forgotten this long after its last answer
     operators: tuple[str, ...] = ("operator",)     # the users who may read /metrics
 
 
@@ -258,6 +260,8 @@ class Admission:
     hit: dict | None = None
     counter: str | None = None          # the day's budget counter the reservation is in
     reserved: float = 0.0
+    chat_key: str | None = None         # where the conversation is kept, when the request names one
+    chat: dict | None = None            # its earlier messages and found sources
 
 
 async def admit(body: AskRequest, request: Request, caller: Caller = Depends(current_caller),
@@ -270,27 +274,31 @@ async def admit(body: AskRequest, request: Request, caller: Caller = Depends(cur
         metrics.refused.labels("rate_limit").inc()
         raise HTTPException(status_code=429, headers={"Retry-After": str(wait)},
                             detail=f"More than {settings.requests_per_minute} requests in a minute")
+    chat_key = conversation.key_of(caller.user, body.conversation_id) if body.conversation_id else None
+    chat = await conversation.load(redis, chat_key) if chat_key else None
+    follow_up = bool(chat and chat["history"])          # its answer depends on what was said before: never cached
     key = cache.key_of(agent, caller.user, body.question)
-    hit = await cache.get(redis, key)
-    metrics.cache.labels("hit" if hit else "miss").inc()
+    hit = None if follow_up else await cache.get(redis, key)
+    if not follow_up:
+        metrics.cache.labels("hit" if hit else "miss").inc()
     if hit:
-        return Admission(caller, redis, settings, key, hit=hit)       # a cached answer costs no money
+        return Admission(caller, redis, settings, key, hit=hit, chat_key=chat_key, chat=chat)    # costs no money
     reserved = agent.limits.max_usd
     counter = await quota.reserve(redis, caller.key_id, reserved, settings.daily_usd_per_key)
     if counter is None:
         metrics.refused.labels("budget").inc()
         raise HTTPException(status_code=429, headers={"Retry-After": str(quota.seconds_to_next_day())},
                             detail="The daily budget of this key is used up")
-    return Admission(caller, redis, settings, key, counter=counter, reserved=reserved)
+    return Admission(caller, redis, settings, key, counter=counter, reserved=reserved, chat_key=chat_key, chat=chat)
 
 
 async def run_turn(app: FastAPI, agent: Agent, user: str, question: str, on_event=None,
-                   trace_id: str | None = None) -> dict:
-    session = Session()
+                   trace_id: str | None = None, session: Session | None = None, chat_key: str | None = None) -> dict:
+    session = session or Session()
     trace = await agent.aturn(user, question, session, on_event, trace_id)
     app.state.metrics.turn(trace)
     if session.pending:
-        app.state.actions.put(session.pending)
+        app.state.actions.put({**session.pending, "chat_key": chat_key})     # the outcome belongs to this conversation
     await asyncio.to_thread(save_trace, trace)
     return trace
 
@@ -306,14 +314,24 @@ async def answer(app: FastAPI, agent: Agent, admission: Admission, question: str
             "trace_id": response.trace_id, "user": admission.caller.user, "question": mask(question)[0], "cached": True,
             "answer": response.answer, "sources": response.sources, "stop": response.stop, "usd": 0.0,
             "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
+        if admission.chat_key:                  # a follow-up must know what the first question was
+            await conversation.save(
+                admission.redis, admission.chat_key,
+                [{"role": "user", "content": mask(question)[0]}, {"role": "assistant", "content": response.answer}],
+                response.sources, admission.settings.conversation_ttl_s)
         return response
-    trace = await run_turn(app, agent, admission.caller.user, question, on_event, trace_id)
+    session = Session(history=list(admission.chat["history"]), found=list(admission.chat["found"])) if admission.chat \
+        else Session()
+    trace = await run_turn(app, agent, admission.caller.user, question, on_event, trace_id, session, admission.chat_key)
     response = response_of(trace)
     try:
         await quota.settle(admission.redis, admission.counter, admission.reserved, trace["usd"])
         used = float(await admission.redis.get(admission.counter))
         app.state.metrics.budget_used.labels(admission.caller.user).set(used / admission.settings.daily_usd_per_key)
-        if cache.cacheable(trace):
+        if admission.chat_key:
+            await conversation.save(admission.redis, admission.chat_key, session.history, session.found,
+                                    admission.settings.conversation_ttl_s)
+        if cache.cacheable(trace) and not (admission.chat and admission.chat["history"]):
             await cache.put(admission.redis, admission.cache_key,
                             response.model_dump(include={"answer", "sources", "partial", "stop"}),
                             admission.settings.cache_ttl_s)
@@ -331,8 +349,10 @@ def response_of(trace: dict) -> AskResponse:
         trace_id=trace["trace_id"], answer=trace["answer"] or "", sources=trace["sources"],
         partial=trace["partial"], stop=trace["stop"], fallback=trace.get("fallback", False),
         usage=Usage(tokens_in=trace["tokens_in"], tokens_out=trace["tokens_out"], usd=trace["usd"],
-                    seconds=trace["seconds"]),
-        pending_action=PendingAction(id=pending["id"], tool=pending["tool"], summary=pending["summary"])
+                    seconds=trace["seconds"], model_calls=len(trace["steps"])),
+        searched_again=trace.get("searched_again", False),
+        pending_action=PendingAction(id=pending["id"], tool=pending["tool"], summary=pending["summary"],
+                                     args=pending["args"])
         if pending else None)
 
 
@@ -340,6 +360,12 @@ def response_of(trace: dict) -> AskResponse:
 def page():
     """The page is public: it holds no data, and every request it makes needs a key."""
     return FileResponse(PAGE, headers={"Content-Security-Policy": PAGE_POLICY})
+
+
+@app.get("/me", response_model=Me)
+def me(caller: Caller = Depends(current_caller), agent: Agent = Depends(get_agent)):
+    """Who the key belongs to, so that the page can show the role. No model call, no budget."""
+    return Me(user=caller.user, groups=agent.groups_for(caller.user), operator=caller.user in SETTINGS.operators)
 
 
 @app.get("/health")
@@ -440,7 +466,8 @@ async def job_status(job_id: str, caller: Caller = Depends(current_caller), redi
 
 @app.post("/actions/{action_id}/confirm", response_model=ConfirmResponse)
 async def confirm(action_id: str, body: ConfirmRequest, request: Request, caller: Caller = Depends(current_caller),
-                  agent: Agent = Depends(get_agent)):
+                  agent: Agent = Depends(get_agent), redis=Depends(get_redis),
+                  settings: ApiSettings = Depends(get_settings)):
     actions: PendingActions = request.app.state.actions
     user = caller.user
     pending = actions.take(user, action_id)         # taken before any await: two requests cannot both run it
@@ -451,4 +478,11 @@ async def confirm(action_id: str, body: ConfirmRequest, request: Request, caller
     if session.pending:                             # the write could not be confirmed: it may be confirmed again
         actions.put(session.pending)
         raise HTTPException(status_code=503, detail=outcome["message"], headers={"Retry-After": "5"})
+    if chat_key := pending.get("chat_key"):     # so that the model knows in the next question what became of it
+        try:
+            chat = await conversation.load(redis, chat_key)
+            await conversation.save(redis, chat_key, chat["history"] + session.history, chat["found"],
+                                    settings.conversation_ttl_s)
+        except RedisError as e:                 # the action is done either way: report it
+            log.error("Redis failed after a confirmation: %s", e)
     return ConfirmResponse(status=outcome["status"], message=outcome["message"])

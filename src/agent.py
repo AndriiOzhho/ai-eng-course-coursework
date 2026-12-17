@@ -83,6 +83,7 @@ class Session:
     and the action with a side effect that waits for the user's confirmation, if any."""
     history: list[dict] = field(default_factory=list)
     pending: dict | None = None
+    found: list[str] = field(default_factory=list)      # ids of the sources found in earlier turns
 
 
 # ---------------------------------------------------------------- one tool call
@@ -450,14 +451,15 @@ class Agent:
                         trace["sources"].append(source)
                 messages.append({"role": "tool", "tool_call_id": call.id, "content": result.text})
                 if on_event is not None:
-                    await on_event("step", {"n": step["n"], "tool": call.name, "status": status})
+                    await on_event("step", {"n": step["n"], "tool": call.name, "status": status,
+                                            "error_kind": result.error_kind})
                 added += estimate_tokens(result.text)
             next_input = reply.input_tokens + reply.output_tokens + added
 
         self.mark_skipped(trace)
         if trace["answer"] and not blocked:
             checked = time.perf_counter()
-            self.check_answer(messages, trace)
+            self.check_answer(messages, trace, session.found)
             guard_seconds += time.perf_counter() - checked
         trace["seconds"] = round(time.perf_counter() - started, 2)
         trace["usd"] = round(trace["usd"], 6)
@@ -465,17 +467,18 @@ class Agent:
         if trace["answer"] and not blocked:     # a refused question must not stay in the history of the session
             session.history += [{"role": "user", "content": question},
                                 {"role": "assistant", "content": trace["answer"]}]
+            session.found += [source for source in trace["sources"] if source not in session.found]
         return trace
 
     # -- the check of the output
 
     @staticmethod
-    def check_answer(messages: list[dict], trace: dict) -> None:
+    def check_answer(messages: list[dict], trace: dict, earlier_sources: list[str] = ()) -> None:
         """The output guardrail: what leaves the service is checked by code, whatever the model wrote."""
         seen = "\n".join(m["content"] for m in messages if m["role"] in ("user", "tool"))
         answer, fired = clean_answer(trace["answer"], seen)
         answer, personal = mask(answer)
-        answer, unknown = note_unknown_citations(answer, trace["sources"])
+        answer, unknown = note_unknown_citations(answer, [*trace["sources"], *earlier_sources])
         fired += ["personal_data"] * bool(personal) + ["unknown_citation"] * bool(unknown)
         trace["guardrails"] += [{"rail": "output", "rule": rule} for rule in fired]
         trace["answer"] = answer

@@ -8,6 +8,8 @@ class AskRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     question: str = Field(min_length=1, max_length=2000)
+    # the same id in the next request makes it a follow-up; without it every question stands alone
+    conversation_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9-]{8,64}$")
 
 
 class Usage(BaseModel):
@@ -15,6 +17,7 @@ class Usage(BaseModel):
     tokens_out: int
     usd: float
     seconds: float
+    model_calls: int = 0
 
 
 class PendingAction(BaseModel):
@@ -22,6 +25,13 @@ class PendingAction(BaseModel):
     id: str
     tool: str
     summary: str
+    args: dict = Field(default_factory=dict)     # what exactly would be done, for an interface to show
+
+
+class Me(BaseModel):
+    user: str               # the user of the key, as in API_KEYS
+    groups: list[str]       # what the user may read
+    operator: bool          # may read /metrics
 
 
 class AskResponse(BaseModel):
@@ -34,6 +44,7 @@ class AskResponse(BaseModel):
     pending_action: PendingAction | None = None
     cached: bool = False    # True: an earlier answer to the same question, nothing was spent
     fallback: bool = False  # True: the main model was unavailable and the spare one answered
+    searched_again: bool = False    # True: "not in the documents" after one search, so the agent searched once more
 
 
 class JobAccepted(BaseModel):

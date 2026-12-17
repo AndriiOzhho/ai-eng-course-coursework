@@ -85,6 +85,46 @@ def shown_text(events) -> str:
     return text
 
 
+# ---------------------------------------------------------------- a conversation
+
+def ask(client, question, conversation_id=None, headers=KEY):
+    body = {"question": question, **({"conversation_id": conversation_id} if conversation_id else {})}
+    return client.post("/ask", json=body, headers=headers).json()
+
+
+def seen_by_the_model(agent, call):
+    return [m["content"] for m in agent.llm.calls[call]["messages"] if m["role"] in ("user", "assistant")]
+
+
+def test_a_follow_up_reaches_the_model_with_the_earlier_messages():
+    agent = scripted([reply("The sailor."), reply("His analysis.")])
+    client = client_for(agent)
+    ask(client, "show an ad", "conversation-1")
+    ask(client, "and its analysis?", "conversation-1")
+    assert seen_by_the_model(agent, 1) == ["show an ad", "The sailor.", "and its analysis?"]
+
+
+def test_without_the_same_id_or_the_same_user_nothing_is_remembered():
+    agent = scripted([reply("one"), reply("two"), reply("three"), reply("four")])
+    client = client_for(agent)
+    ask(client, "first", "conversation-1")
+    ask(client, "no id")
+    ask(client, "another id", "conversation-2")
+    ask(client, "another user", "conversation-1", OTHER_KEY)
+    assert [seen_by_the_model(agent, n) for n in (1, 2, 3)] == [["no id"], ["another id"], ["another user"]]
+
+
+def test_a_follow_up_is_not_answered_from_the_cache_and_is_not_cached():
+    agent = scripted([reply("alone"), reply("first"), reply("in the conversation"), reply("alone again")])
+    client = client_for(agent)
+    ask(client, "what then?")                               # cached: a question that stands alone
+    ask(client, "show an ad", "conversation-1")
+    follow_up = ask(client, "what then?", "conversation-1")
+    assert follow_up["answer"] == "in the conversation" and not follow_up["cached"]
+    assert ask(client, "what then?")["answer"] == "alone"   # the answer of the conversation did not replace it
+    assert client.post("/ask", json={"question": "q", "conversation_id": "no spaces!"}, headers=KEY).status_code == 422
+
+
 # ---------------------------------------------------------------- the page
 
 def test_the_page_is_public_and_can_load_nothing_from_outside():
@@ -244,6 +284,13 @@ def agent_with_notes(tmp_path):
     return agent, store
 
 
+def test_me_tells_the_page_whose_key_it_is():
+    client = client_for(scripted([]))
+    body = client.get("/me", headers=KEY).json()
+    assert body["user"] and "public" in body["groups"] and body["operator"] is False
+    assert client.get("/me").status_code == 401
+
+
 def propose(client):
     return client.post("/ask", json={"question": "save this note"}, headers=KEY).json()["pending_action"]
 
@@ -253,6 +300,7 @@ def test_an_action_runs_only_after_the_confirmation(tmp_path):
     client = client_for(agent)
     pending = propose(client)
     assert pending["tool"] == "save_note" and not store.notes("researcher")
+    assert pending["args"]["title"] and pending["args"]["text"]        # the page shows what would be saved
     url = f"/actions/{pending['id']}/confirm"
     assert client.post(url, json={"approve": True}, headers=KEY).json()["status"] == "saved"
     assert len(store.notes("researcher")) == 1
