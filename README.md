@@ -72,6 +72,8 @@ redis:8`), потім `python -m uvicorn api:app --app-dir src`. Агент у �
 
 Після запуску відкрийте `http://127.0.0.1:8000/` і вставте ключ із рядка `API_KEYS` у `.env` (під полем з'явиться роль).
 
+![Сторінка: розмова з двох пов'язаних питань — оголошення з посиланням на джерело і відмова досліднику в доступі до його розбору](docs/page.png)
+
 | Частина сторінки | Що показує |
 |---|---|
 | Розмова в центрі | питання праворуч, відповіді агента ліворуч; текст з'являється потоком |
@@ -158,7 +160,7 @@ flowchart TB
 
     subgraph memory["Memory"]
         facts["пам'ять користувача і нотатки: файли"]
-        redis[("Redis: кеш, лічильники, задачі")]
+        redis[("Redis: кеш, лічильники, задачі, розмови")]
     end
 
     subgraph failover["Failover: src/llm.py"]
@@ -195,7 +197,7 @@ flowchart TB
 | Guardrails | персональні дані та prompt injection на вході, в документах і на виході | `src/pii.py`, `src/guard.py` |
 | Reasoning | цикл «модель → інструменти → модель», ліміти, критик (зокрема мова відповіді), другий пошук перед «немає в документах» | `src/agent.py`, `prompts/` |
 | Retrieval | гібридний пошук по корпусу; оголошення через MCP-сервер | `src/search.py`, `src/tools.py`, `src/ads_server.py` |
-| Memory | довгострокова пам'ять і нотатки; стан API в Redis | `src/memory.py`, `output/`, Redis |
+| Memory | довгострокова пам'ять і нотатки; стан API та розмови в Redis | `src/memory.py`, `src/conversation.py`, `output/`, Redis |
 | Failover | запасна модель, чесна відмова, прапорець збою | `src/llm.py`, `src/faults.py` |
 | Observability | trace з етапами, метрики, алерт | `src/metrics.py`, `src/alerts.py` |
 
@@ -422,6 +424,7 @@ services:
 | `data/` | корпус (`chunks.jsonl`, `documents.csv`), оголошення й розбори (`ads/`), підкладена пастка (`extra_docs.jsonl`) |
 | `evals/` | набір задач `tasks.json` і код прогону |
 | `bench/` | бенчмарк, перевірка пошуку, пороги (`gate.py`, `baseline.json`) і результати вимірювань |
+| `docs/` | знімок веб-сторінки |
 | `tests/` | тести (без мережі) |
 | `config.toml` | модель, пошук, ліміти, доступ, алерт |
 | `Dockerfile`, `compose.yaml`, `.github/workflows/` | образ, сервіс із Redis, CI |

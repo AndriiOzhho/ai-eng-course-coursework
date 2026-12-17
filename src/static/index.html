@@ -324,6 +324,12 @@ function sourcesBox(sources, answer) {
   return box;
 }
 
+// The model marks words with **…**: shown in bold. Still text only, no other markup is read.
+function withBold(node, text) {
+  node.replaceChildren(...text.split(/\*\*([^*\n]+)\*\*/).map((part, n) => n % 2 ? element("strong", "", part) : part));
+  return node;
+}
+
 // The finished answer in blocks: a thin line after every paragraph that cites a source, so that each statement stays
 // with its source and apart from the next one.
 function layOut(box, answer) {
@@ -332,7 +338,7 @@ function layOut(box, answer) {
     blocks.at(-1).push(paragraph);
     if (paragraph.search(CITATION) >= 0) blocks.push([]);
   }
-  box.replaceChildren(...blocks.filter(block => block.length).map(block => element("div", "block", block.join("\n\n"))));
+  box.replaceChildren(...blocks.filter(block => block.length).map(block => withBold(element("div", "block"), block.join("\n\n"))));
 }
 
 function finish(reply, text, result) {
